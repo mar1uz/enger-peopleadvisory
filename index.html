@@ -746,7 +746,7 @@
         display: grid;
         grid-template-columns: 1fr;
         gap: clamp(1.15rem, 2.2vw, 1.5rem);
-        align-items: stretch;
+        align-items: start;
         perspective: 1200px;
       }
 
@@ -757,15 +757,13 @@
       }
 
       .service-card-3d {
-        display: flex;
-        height: 100%;
+        width: 100%;
         transform-style: preserve-3d;
         will-change: transform, opacity;
       }
 
       .service-card {
         width: 100%;
-        height: 100%;
         display: flex;
         flex-direction: column;
         background: var(--card-bg);
@@ -807,6 +805,11 @@
         border-radius: 10px;
         text-align: left;
         cursor: pointer;
+      }
+
+      .service-trigger:focus-visible {
+        outline-offset: -3px;
+        border-radius: 9px;
       }
 
       .service-trigger-top {
