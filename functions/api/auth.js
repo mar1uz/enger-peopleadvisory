@@ -41,13 +41,36 @@ function base64UrlDecode(str) {
   return bytes;
 }
 
-function timingSafeEqualBytes(a, b) {
+export function timingSafeEqualBytes(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) {
     diff |= a[i] ^ b[i];
   }
   return diff === 0;
+}
+
+/**
+ * Constant-time string comparison via HMAC-SHA-256 with a fresh ephemeral key so
+ * neither content nor length leaks via timing side channels.
+ */
+export async function timingSafeEqualStrings(a, b) {
+  const strA = typeof a === "string" ? a : "";
+  const strB = typeof b === "string" ? b : "";
+  const ephemeralKeyBytes = new Uint8Array(32);
+  crypto.getRandomValues(ephemeralKeyBytes);
+  const hmacKey = await crypto.subtle.importKey(
+    "raw",
+    ephemeralKeyBytes,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const [macA, macB] = await Promise.all([
+    crypto.subtle.sign("HMAC", hmacKey, encoder.encode(strA)),
+    crypto.subtle.sign("HMAC", hmacKey, encoder.encode(strB)),
+  ]);
+  return timingSafeEqualBytes(new Uint8Array(macA), new Uint8Array(macB));
 }
 
 function randomHex(byteLength = 24) {
@@ -57,9 +80,11 @@ function randomHex(byteLength = 24) {
 }
 
 async function getSigningKey(env, purpose) {
-  const rawSecret = env.SESSION_SECRET || env.GITHUB_CLIENT_SECRET;
+  const rawSecret = env.SESSION_SECRET || env.GITHUB_CLIENT_SECRET || env.ADMIN_PASSWORD;
   if (!rawSecret) {
-    throw new Error("Missing server signing secret (GITHUB_CLIENT_SECRET or SESSION_SECRET).");
+    throw new Error(
+      "Missing server signing secret (SESSION_SECRET, GITHUB_CLIENT_SECRET, or ADMIN_PASSWORD)."
+    );
   }
   const derivedMaterial = await crypto.subtle.digest(
     "SHA-256",
@@ -118,7 +143,7 @@ export function parseCookies(cookieHeader) {
   return map;
 }
 
-function buildCookie(name, value, { maxAge, path = "/", secure = true }) {
+export function buildCookie(name, value, { maxAge, path = "/", secure = true }) {
   const attrs = [
     `${name}=${encodeURIComponent(value)}`,
     `Path=${path}`,
@@ -126,15 +151,35 @@ function buildCookie(name, value, { maxAge, path = "/", secure = true }) {
     "HttpOnly",
     secure ? "Secure" : "",
     secure ? "SameSite=None" : "SameSite=Lax",
+    secure ? "Partitioned" : "",
   ].filter(Boolean);
   return attrs.join("; ");
 }
 
-function getBaseOrigin(request, env) {
+export function getBaseOrigin(request, env) {
   if (env.APP_URL) {
     return new URL(env.APP_URL).origin;
   }
   return new URL(request.url).origin;
+}
+
+export function isHttpsRequest(request, env) {
+  const url = new URL(request.url);
+  return url.protocol === "https:" || Boolean(env.APP_URL?.startsWith("https://"));
+}
+
+export async function createAdminSessionCookie(login, method, request, env) {
+  const sessionExp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
+  const sessionToken = await signPayload(
+    { login, method, exp: sessionExp },
+    env,
+    "enger-admin-session-v1"
+  );
+  return buildCookie(SESSION_COOKIE, sessionToken, {
+    maxAge: SESSION_TTL_SECONDS,
+    path: "/",
+    secure: isHttpsRequest(request, env),
+  });
 }
 
 function isAllowedUser(githubLogin, env) {
@@ -198,8 +243,22 @@ export async function verifyAdminSession(request, env) {
   const sessionToken = cookies[SESSION_COOKIE];
   const session = await verifySignedPayload(sessionToken, env, "enger-admin-session-v1");
   if (!session || !session.login) return null;
+
+  if (session.method === "password") {
+    if (
+      typeof env.ADMIN_USERNAME !== "string" ||
+      env.ADMIN_USERNAME.length === 0 ||
+      typeof env.ADMIN_PASSWORD !== "string" ||
+      env.ADMIN_PASSWORD.length === 0
+    ) {
+      return null;
+    }
+    const matchesAdminUser = await timingSafeEqualStrings(session.login, env.ADMIN_USERNAME);
+    return matchesAdminUser ? { login: session.login, method: "password" } : null;
+  }
+
   if (!isAllowedUser(session.login, env)) return null;
-  return { login: session.login };
+  return { login: session.login, method: "github" };
 }
 
 export async function onRequestGet(context) {
@@ -359,11 +418,11 @@ export async function onRequestGet(context) {
         );
       }
 
-      const sessionExp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
-      const sessionToken = await signPayload(
-        { login: userData.login, exp: sessionExp },
-        env,
-        "enger-admin-session-v1"
+      const sessionCookieHeader = await createAdminSessionCookie(
+        userData.login,
+        "github",
+        request,
+        env
       );
 
       const headers = new Headers({
@@ -371,16 +430,9 @@ export async function onRequestGet(context) {
         "Cache-Control": "no-store",
       });
       headers.append("Set-Cookie", clearNonceHeader);
-      headers.append(
-        "Set-Cookie",
-        buildCookie(SESSION_COOKIE, sessionToken, {
-          maxAge: SESSION_TTL_SECONDS,
-          path: "/",
-          secure: isHttps,
-        })
-      );
+      headers.append("Set-Cookie", sessionCookieHeader);
 
-      return new Response(renderCallbackHtml(true, { login: userData.login }), {
+      return new Response(renderCallbackHtml(true, { login: userData.login, method: "github" }), {
         status: 200,
         headers,
       });

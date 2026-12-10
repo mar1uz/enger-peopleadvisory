@@ -14,6 +14,10 @@ import {
   signPayload,
 } from '../../functions/api/auth.js';
 import {
+  onRequestPost as loginPost,
+  resetRateLimitStore,
+} from '../../functions/api/login.js';
+import {
   onRequestPost as savePost,
   validateContentPayload,
 } from '../../functions/api/save.js';
@@ -61,7 +65,7 @@ test('content.json contains exact Norwegian texts and valid local hero asset', (
   assert.equal(validation.valid, true);
 });
 
-test('index.html has both dark & light themes, loads content.json, has no scroll hint, and exposes no secrets', () => {
+test('index.html has both themes, both admin login options, loads content.json, has no scroll hint, and exposes no secrets', () => {
   const html = fs.readFileSync(indexPath, 'utf8');
   assert.ok(html.includes('#0d1117'));
   assert.ok(html.includes('#f2efe9'));
@@ -70,10 +74,16 @@ test('index.html has both dark & light themes, loads content.json, has no scroll
   assert.ok(html.includes('#1c1a17'));
   assert.ok(html.includes('#2e4b3f'));
   assert.ok(html.includes('fetch("/content.json"'));
+  assert.ok(html.includes('Logg inn med GitHub'));
+  assert.ok(html.includes('Brukernavn'));
+  assert.ok(html.includes('Passord'));
+  assert.ok(html.includes('fetch("/api/login"'));
   assert.ok(!html.includes('Scroll ↓'));
   assert.ok(!html.includes('SCROLL ↓'));
   assert.ok(!html.includes('GITHUB_CLIENT_SECRET'));
   assert.ok(!html.includes('GITHUB_TOKEN'));
+  assert.ok(!html.includes('ADMIN_PASSWORD'));
+  assert.ok(!html.includes('ADMIN_USERNAME'));
 });
 
 test('Cloudflare auth function returns GitHub OAuth URL with HttpOnly CSRF nonce cookie and rejects bad Origin on logout', async () => {
@@ -179,4 +189,204 @@ test('Cloudflare save function enforces Origin check, signed admin session, and 
     env,
   });
   assert.equal(invalidPayloadResp.status, 400);
+});
+
+test('Cloudflare login function validates credentials safely, issues shared session cookie, and enforces 5-attempt/15-min IP rate limiting', async () => {
+  resetRateLimitStore();
+  const env = {
+    ADMIN_USERNAME: 'enger-admin',
+    ADMIN_PASSWORD: 'V3ry-L0ng-And-Unique-Passphrase-2026!',
+    GITHUB_CLIENT_SECRET: 'test-client-secret-32-chars-minimum',
+    GITHUB_TOKEN: 'test-server-token',
+    REPO_OWNER: 'different-github-owner',
+    REPO_NAME: 'enger-site',
+    REPO_BRANCH: 'main',
+  };
+
+  // 1. Mismatched Origin -> 403
+  const badOrigin = await loginPost({
+    request: new Request('https://enger.pages.dev/api/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://evil.example',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '203.0.113.10',
+      },
+      body: JSON.stringify({ username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }),
+    }),
+    env,
+  });
+  assert.equal(badOrigin.status, 403);
+
+  // 2. Unset env credentials never accept empty input
+  const unsetResp = await loginPost({
+    request: new Request('https://enger.pages.dev/api/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://enger.pages.dev',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '203.0.113.11',
+      },
+      body: JSON.stringify({ username: '', password: '' }),
+    }),
+    env: {},
+  });
+  assert.equal(unsetResp.status, 401);
+  assert.equal(((await unsetResp.json()) as { error: string }).error, 'Feil brukernavn eller passord.');
+
+  // 3. Wrong username vs wrong password produce identical generic error
+  const wrongUser = await loginPost({
+    request: new Request('https://enger.pages.dev/api/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://enger.pages.dev',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '203.0.113.12',
+      },
+      body: JSON.stringify({ username: 'wrong-user', password: env.ADMIN_PASSWORD }),
+    }),
+    env,
+  });
+  const wrongPass = await loginPost({
+    request: new Request('https://enger.pages.dev/api/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://enger.pages.dev',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '203.0.113.13',
+      },
+      body: JSON.stringify({ username: env.ADMIN_USERNAME, password: 'wrong-password' }),
+    }),
+    env,
+  });
+  assert.equal(wrongUser.status, 401);
+  assert.equal(wrongPass.status, 401);
+  assert.equal(
+    ((await wrongUser.json()) as { error: string }).error,
+    'Feil brukernavn eller passord.'
+  );
+  assert.equal(
+    ((await wrongPass.json()) as { error: string }).error,
+    'Feil brukernavn eller passord.'
+  );
+
+  // 4. Valid login issues exact same signed HttpOnly cookie accepted by /api/auth?action=status and /api/save
+  const okLogin = await loginPost({
+    request: new Request('https://enger.pages.dev/api/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://enger.pages.dev',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '203.0.113.14',
+      },
+      body: JSON.stringify({ username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }),
+    }),
+    env,
+  });
+  assert.equal(okLogin.status, 200);
+  const okBody = (await okLogin.json()) as { ok: boolean; user: { login: string; method: string } };
+  assert.equal(okBody.ok, true);
+  assert.equal(okBody.user.login, 'enger-admin');
+  const setCookie = okLogin.headers.get('Set-Cookie') || '';
+  assert.ok(setCookie.includes('enger_admin_session='));
+  assert.ok(setCookie.includes('HttpOnly'));
+  assert.ok(setCookie.includes('Secure'));
+
+  const cookiePair = setCookie.split(';')[0];
+  const statusResp = await authGet({
+    request: new Request('https://enger.pages.dev/api/auth?action=status', {
+      headers: { Cookie: cookiePair },
+    }),
+    env,
+  });
+  assert.equal(statusResp.status, 200);
+  const statusData = (await statusResp.json()) as { authenticated: boolean; user: { login: string } };
+  assert.equal(statusData.authenticated, true);
+  assert.equal(statusData.user.login, 'enger-admin');
+
+  // Verify /api/save accepts the password-issued session cookie (reaches 400 payload validation, not 401)
+  const saveCheck = await savePost({
+    request: new Request('https://enger.pages.dev/api/save', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://enger.pages.dev',
+        Cookie: cookiePair,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({}),
+    }),
+    env,
+  });
+  assert.equal(saveCheck.status, 400);
+
+  // 5. Rate limiting: 5 failed attempts from same IP within 15 min -> 6th blocked for 15 min
+  const baseTime = 1_700_000_000_000;
+  const attackerIp = '198.51.100.42';
+  for (let i = 0; i < 5; i++) {
+    const failResp = await loginPost({
+      request: new Request('https://enger.pages.dev/api/login', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://enger.pages.dev',
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': attackerIp,
+        },
+        body: JSON.stringify({ username: env.ADMIN_USERNAME, password: `bad-pass-${i}` }),
+      }),
+      env,
+      now: baseTime + i * 1000,
+    });
+    assert.equal(failResp.status, 401);
+  }
+
+  // 6th attempt within 15 min is blocked even with valid credentials
+  const blockedResp = await loginPost({
+    request: new Request('https://enger.pages.dev/api/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://enger.pages.dev',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': attackerIp,
+      },
+      body: JSON.stringify({ username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }),
+    }),
+    env,
+    now: baseTime + 60_000,
+  });
+  assert.equal(blockedResp.status, 429);
+  assert.ok(Number(blockedResp.headers.get('Retry-After')) > 0);
+  const blockedBody = (await blockedResp.json()) as { error: string };
+  assert.ok(blockedBody.error.includes('For mange mislykkede innloggingsforsøk'));
+
+  // Different IP is unaffected
+  const otherIpResp = await loginPost({
+    request: new Request('https://enger.pages.dev/api/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://enger.pages.dev',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '198.51.100.99',
+      },
+      body: JSON.stringify({ username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }),
+    }),
+    env,
+    now: baseTime + 60_000,
+  });
+  assert.equal(otherIpResp.status, 200);
+
+  // After 15 minutes pass, the previously blocked IP can log in again
+  const afterBlockResp = await loginPost({
+    request: new Request('https://enger.pages.dev/api/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://enger.pages.dev',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': attackerIp,
+      },
+      body: JSON.stringify({ username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }),
+    }),
+    env,
+    now: baseTime + 4 * 1000 + 15 * 60 * 1000 + 1000,
+  });
+  assert.equal(afterBlockResp.status, 200);
 });

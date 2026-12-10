@@ -1069,6 +1069,8 @@
       .admin-modal {
         width: 100%;
         max-width: 440px;
+        max-height: calc(100dvh - 2.5rem);
+        overflow-y: auto;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-hairline);
         border-radius: 12px;
@@ -1081,7 +1083,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.75rem;
       }
 
       .admin-modal-title {
@@ -1113,20 +1115,20 @@
       }
 
       .admin-modal-desc {
-        margin: 0 0 1.4rem;
+        margin: 0 0 1.25rem;
         font-size: 0.9375rem;
-        line-height: 1.6;
+        line-height: 1.55;
         color: var(--text-secondary);
       }
 
       .github-login-btn {
         width: 100%;
-        min-height: 48px;
+        min-height: 46px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 0.65rem;
-        padding: 0.75rem 1.25rem;
+        padding: 0.7rem 1.25rem;
         background-color: var(--accent);
         color: var(--accent-ink);
         border: 1px solid var(--accent);
@@ -1146,11 +1148,102 @@
         cursor: wait;
       }
 
+      .admin-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        margin: 1.25rem 0;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .admin-divider::before,
+      .admin-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background-color: var(--border-hairline);
+      }
+
+      .admin-login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .admin-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .admin-label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .admin-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.65rem 0.85rem;
+        background-color: var(--bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border-hairline);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.9375rem;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .admin-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+
+      .password-login-btn {
+        width: 100%;
+        min-height: 46px;
+        margin-top: 0.25rem;
+        padding: 0.7rem 1.25rem;
+        background-color: transparent;
+        color: var(--text-primary);
+        border: 1px solid var(--border-accent);
+        border-radius: 9999px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 180ms ease,
+          border-color 180ms ease,
+          color 180ms ease,
+          opacity 180ms ease;
+      }
+
+      .password-login-btn:hover {
+        background-color: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .password-login-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
       .admin-modal-message {
         margin: 1rem 0 0;
+        padding: 0.65rem 0.85rem;
+        border-radius: 8px;
+        border: 1px solid rgba(196, 69, 54, 0.38);
+        background-color: rgba(196, 69, 54, 0.1);
         font-size: 0.84375rem;
         line-height: 1.5;
-        color: var(--accent);
+        color: var(--text-primary);
       }
 
       .admin-modal-message:empty {
@@ -1823,8 +1916,8 @@
           </button>
         </div>
         <p class="admin-modal-desc">
-          Logg inn med din GitHub-konto (inkludert totrinnsbekreftelse) for å redigere tekstene
-          direkte på siden og lagre dem til nettstedet.
+          Logg inn med GitHub eller med brukernavn og passord for å redigere tekstene direkte på
+          siden og lagre dem til nettstedet.
         </p>
         <button type="button" class="github-login-btn" id="github-login-knapp">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1834,6 +1927,37 @@
           </svg>
           <span>Logg inn med GitHub</span>
         </button>
+
+        <div class="admin-divider" aria-hidden="true"><span>eller</span></div>
+
+        <form class="admin-login-form" id="passord-login-skjema" novalidate>
+          <div class="admin-field">
+            <label class="admin-label" for="admin-brukernavn">Brukernavn</label>
+            <input
+              type="text"
+              class="admin-input"
+              id="admin-brukernavn"
+              name="username"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="admin-field">
+            <label class="admin-label" for="admin-passord">Passord</label>
+            <input
+              type="password"
+              class="admin-input"
+              id="admin-passord"
+              name="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" class="password-login-btn" id="passord-login-knapp">
+            Logg inn
+          </button>
+        </form>
+
         <p class="admin-modal-message" id="admin-modal-melding" role="alert"></p>
       </div>
     </div>
@@ -2206,6 +2330,10 @@
         var adminModal = document.getElementById("admin-modal");
         var adminModalLukk = document.getElementById("admin-modal-lukk");
         var githubLoginKnapp = document.getElementById("github-login-knapp");
+        var passordLoginSkjema = document.getElementById("passord-login-skjema");
+        var brukernavnInput = document.getElementById("admin-brukernavn");
+        var passordInput = document.getElementById("admin-passord");
+        var passordLoginKnapp = document.getElementById("passord-login-knapp");
         var adminModalMelding = document.getElementById("admin-modal-melding");
         var redigeringslinje = document.getElementById("redigeringslinje");
         var redigeringStatus = document.getElementById("redigering-status");
@@ -2224,6 +2352,7 @@
         function apneAdminModal() {
           if (!adminModal) return;
           adminModalMelding.textContent = "";
+          if (passordInput) passordInput.value = "";
           adminModal.hidden = false;
           if (githubLoginKnapp) githubLoginKnapp.focus();
         }
@@ -2233,6 +2362,8 @@
           adminModal.hidden = true;
           stoppOauthPolling();
           if (githubLoginKnapp) githubLoginKnapp.disabled = false;
+          if (passordLoginKnapp) passordLoginKnapp.disabled = false;
+          if (passordInput) passordInput.value = "";
         }
 
         function forhindreLenkeKlikkUnderRedigering(event) {
@@ -2430,6 +2561,55 @@
                   err && err.message
                     ? err.message
                     : "Kunne ikke starte GitHub-innlogging. Kontroller Cloudflare Pages-oppsettet.";
+              });
+          });
+        }
+
+        if (passordLoginSkjema) {
+          passordLoginSkjema.addEventListener("submit", function (event) {
+            event.preventDefault();
+            adminModalMelding.textContent = "";
+
+            var username = brukernavnInput ? brukernavnInput.value : "";
+            var password = passordInput ? passordInput.value : "";
+
+            if (!username.trim() || !password) {
+              adminModalMelding.textContent = "Feil brukernavn eller passord.";
+              return;
+            }
+
+            if (passordLoginKnapp) passordLoginKnapp.disabled = true;
+
+            fetch("/api/login", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username: username, password: password })
+            })
+              .then(function (resp) {
+                return resp
+                  .json()
+                  .catch(function () {
+                    return {};
+                  })
+                  .then(function (data) {
+                    if (!resp.ok || !data.ok) {
+                      throw new Error(data.error || "Feil brukernavn eller passord.");
+                    }
+                    return data;
+                  });
+              })
+              .then(function (result) {
+                if (passordInput) passordInput.value = "";
+                aktiverRedigeringsmodus(result.user || null);
+              })
+              .catch(function (err) {
+                if (passordInput) passordInput.value = "";
+                adminModalMelding.textContent =
+                  err && err.message ? err.message : "Feil brukernavn eller passord.";
+              })
+              .finally(function () {
+                if (passordLoginKnapp) passordLoginKnapp.disabled = false;
               });
           });
         }
