@@ -1,0 +1,2685 @@
+<!doctype html>
+<html lang="nb" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enger PEOPLEADVISORY — Strategisk HR- og virksomhetsrådgivning</title>
+    <meta
+      name="description"
+      content="Strategisk HR- og virksomhetsrådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning."
+    />
+    <meta property="og:title" content="Enger PEOPLEADVISORY" />
+    <meta
+      property="og:description"
+      content="Strategisk HR- og virksomhetsrådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Sett riktig tema før første opptegning (unngår blinking ved sideinnlasting) -->
+    <script>
+      (function () {
+        var lagret = null;
+        try {
+          lagret = window.localStorage.getItem("enger_theme");
+        } catch (e) {}
+        var tema = "dark";
+        if (lagret === "light" || lagret === "dark") {
+          tema = lagret;
+        } else if (window.matchMedia) {
+          if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+            tema = "light";
+          } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            tema = "dark";
+          }
+        }
+        document.documentElement.setAttribute("data-theme", tema);
+      })();
+    </script>
+
+    <!-- Skrifttyper fra Google Fonts (Fraunces til overskrifter, Inter til brødtekst) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- GSAP 3 + ScrollTrigger fra CDN (degraderer pent uten JS/CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+
+    <style>
+      /* =========================================================================
+         TEMAVARIABLER – MØRKT TEMA (STANDARD) OG LYST TEMA
+         ========================================================================= */
+      :root,
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0d1117;
+        --bg-surface: #131922;
+        --bg-header: rgba(13, 17, 23, 0.74);
+        --bg-header-scrolled: rgba(13, 17, 23, 0.9);
+        --bg-dropdown: #141a23;
+        --card-bg: linear-gradient(180deg, rgba(22, 29, 39, 0.94) 0%, rgba(15, 20, 28, 0.98) 100%);
+        --text-primary: #f2efe9;
+        --text-secondary: #b5b0a6;
+        --text-muted: #8c877d;
+        --accent: #c6a15b;
+        --accent-hover: #d6b472;
+        --accent-ink: #0d1117;
+        --accent-track-start: #9d7b3b;
+        --accent-track-end: #e5c687;
+        --accent-soft: rgba(198, 161, 91, 0.14);
+        --hero-glow: rgba(198, 161, 91, 0.09);
+        --border-hairline: rgba(242, 239, 233, 0.1);
+        --border-subtle: rgba(242, 239, 233, 0.07);
+        --border-accent: rgba(198, 161, 91, 0.62);
+        --photo-border: rgba(198, 161, 91, 0.25);
+        --photo-shadow: 0 42px 96px -26px rgba(0, 0, 0, 0.85);
+        --photo-vignette: rgba(13, 17, 23, 0.34);
+        --cta-shadow: 0 14px 36px -14px rgba(198, 161, 91, 0.45);
+        --cta-shadow-hover: 0 18px 42px -12px rgba(198, 161, 91, 0.6);
+        --card-shadow-hover: 0 24px 48px -22px rgba(0, 0, 0, 0.78);
+        --progress-track: rgba(242, 239, 233, 0.06);
+        --modal-backdrop: rgba(4, 6, 10, 0.76);
+        --toolbar-bg: rgba(19, 25, 34, 0.96);
+
+        --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --container-max: 1120px;
+        --gutter: clamp(1.25rem, 4.5vw, 3rem);
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #faf6f0;
+        --bg-surface: #ffffff;
+        --bg-header: rgba(250, 246, 240, 0.78);
+        --bg-header-scrolled: rgba(250, 246, 240, 0.92);
+        --bg-dropdown: #ffffff;
+        --card-bg: #ffffff;
+        --text-primary: #1c1a17;
+        --text-secondary: #4e483f;
+        --text-muted: #70685d;
+        --accent: #2e4b3f;
+        --accent-hover: #223930;
+        --accent-ink: #faf6f0;
+        --accent-track-start: #21372e;
+        --accent-track-end: #446d5c;
+        --accent-soft: rgba(46, 75, 63, 0.1);
+        --hero-glow: rgba(46, 75, 63, 0.08);
+        --border-hairline: rgba(28, 26, 23, 0.12);
+        --border-subtle: rgba(28, 26, 23, 0.08);
+        --border-accent: rgba(46, 75, 63, 0.65);
+        --photo-border: rgba(46, 75, 63, 0.2);
+        --photo-shadow: 0 38px 80px -26px rgba(28, 26, 23, 0.28);
+        --photo-vignette: rgba(28, 26, 23, 0.12);
+        --cta-shadow: 0 14px 32px -14px rgba(46, 75, 63, 0.42);
+        --cta-shadow-hover: 0 18px 38px -12px rgba(46, 75, 63, 0.55);
+        --card-shadow-hover: 0 22px 44px -22px rgba(28, 26, 23, 0.2);
+        --progress-track: rgba(28, 26, 23, 0.06);
+        --modal-backdrop: rgba(28, 26, 23, 0.54);
+        --toolbar-bg: rgba(255, 255, 255, 0.96);
+      }
+
+      /* =========================================================================
+         GRUNNSTIL OG TILGJENGELIGHET
+         ========================================================================= */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--bg);
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
+        transition:
+          background-color 280ms ease,
+          color 280ms ease;
+      }
+
+      body.is-editing {
+        padding-bottom: 88px;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        padding: 0.75rem 1.25rem;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 0.875rem;
+        font-weight: 600;
+        z-index: 140;
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: calc(var(--container-max) + var(--gutter) * 2);
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+      }
+
+      /* =========================================================================
+         FREMDRIFTSLINJE ØVERST (GULL I MØRKT TEMA, SKOGGRØNN I LYST TEMA)
+         ========================================================================= */
+      .scroll-progress-track {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        z-index: 80;
+        background: var(--progress-track);
+        pointer-events: none;
+      }
+
+      .scroll-progress-bar {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--accent-track-start) 0%,
+          var(--accent) 62%,
+          var(--accent-track-end) 100%
+        );
+        transform-origin: left center;
+        transform: scaleX(0);
+        will-change: transform;
+      }
+
+      /* =========================================================================
+         KLEBERIG TOPPFELT (STICKY HEADER) + TEMAVELGER (SOL/MÅNE)
+         ========================================================================= */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background-color: var(--bg-header);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border-subtle);
+        transition:
+          background-color 240ms ease,
+          border-color 240ms ease;
+      }
+
+      .site-header.is-scrolled {
+        background-color: var(--bg-header-scrolled);
+        border-bottom-color: var(--border-hairline);
+      }
+
+      .header-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        min-height: 70px;
+        padding-block: 0.85rem;
+      }
+
+      .brand-link {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.55rem;
+        line-height: 1.1;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand-enger {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 400;
+        font-size: clamp(1.4rem, 2.2vw, 1.7rem);
+        letter-spacing: -0.015em;
+        color: var(--text-primary);
+      }
+
+      .brand-people {
+        font-family: var(--font-sans);
+        font-weight: 500;
+        font-size: clamp(0.6875rem, 1vw, 0.78rem);
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        opacity: 0.9;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        flex-shrink: 0;
+      }
+
+      .desktop-nav {
+        display: none;
+        align-items: center;
+        gap: 2.25rem;
+      }
+
+      .desktop-nav a {
+        font-size: 0.875rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        position: relative;
+        padding-block: 0.25rem;
+        transition: color 180ms ease;
+      }
+
+      .desktop-nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 1px;
+        background-color: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 220ms var(--ease-out);
+      }
+
+      .desktop-nav a:hover {
+        color: var(--text-primary);
+      }
+
+      .desktop-nav a:hover::after {
+        transform: scaleX(1);
+      }
+
+      /* Temavelger (sol/måne) */
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        background: transparent;
+        border: 1px solid var(--border-hairline);
+        border-radius: 9999px;
+        color: var(--text-primary);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+          background-color 180ms ease,
+          border-color 180ms ease,
+          color 180ms ease,
+          transform 180ms var(--ease-out);
+      }
+
+      .theme-toggle:hover {
+        background-color: var(--accent-soft);
+        border-color: var(--border-accent);
+        color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .theme-toggle svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      :root[data-theme="dark"] .icon-sun {
+        display: block;
+      }
+      :root[data-theme="dark"] .icon-moon {
+        display: none;
+      }
+      :root[data-theme="light"] .icon-sun {
+        display: none;
+      }
+      :root[data-theme="light"] .icon-moon {
+        display: block;
+      }
+
+      /* Mobil menyknapp */
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        margin-right: -0.4rem;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 180ms ease, border-color 180ms ease;
+      }
+
+      .menu-toggle:hover {
+        background-color: var(--accent-soft);
+        border-color: var(--border-hairline);
+      }
+
+      .menu-icon {
+        position: relative;
+        width: 22px;
+        height: 12px;
+        display: block;
+      }
+
+      .menu-icon span {
+        position: absolute;
+        right: 0;
+        height: 1.5px;
+        background-color: var(--text-primary);
+        border-radius: 1px;
+        transition:
+          transform 220ms var(--ease-out),
+          width 220ms var(--ease-out),
+          top 220ms var(--ease-out);
+      }
+
+      .menu-icon span:first-child {
+        top: 2px;
+        width: 22px;
+      }
+
+      .menu-icon span:last-child {
+        top: 9px;
+        width: 15px;
+      }
+
+      .menu-toggle[aria-expanded="true"] .menu-icon span:first-child {
+        top: 5.5px;
+        width: 20px;
+        transform: rotate(45deg);
+      }
+
+      .menu-toggle[aria-expanded="true"] .menu-icon span:last-child {
+        top: 5.5px;
+        width: 20px;
+        transform: rotate(-45deg);
+      }
+
+      .nav-dropdown {
+        position: absolute;
+        top: calc(100% + 0.45rem);
+        right: 0;
+        min-width: 215px;
+        background-color: var(--bg-dropdown);
+        border: 1px solid var(--border-hairline);
+        border-radius: 10px;
+        box-shadow: var(--card-shadow-hover);
+        padding: 0.45rem;
+        opacity: 0;
+        transform: translateY(-6px);
+        pointer-events: none;
+        visibility: hidden;
+        transition:
+          opacity 200ms var(--ease-out),
+          transform 200ms var(--ease-out),
+          visibility 200ms;
+      }
+
+      .nav-dropdown.is-open {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+        visibility: visible;
+      }
+
+      .nav-dropdown ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav-dropdown a {
+        display: block;
+        padding: 0.75rem 0.95rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        border-radius: 6px;
+        white-space: nowrap;
+        transition: background-color 160ms ease, color 160ms ease;
+      }
+
+      .nav-dropdown a:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      @media (min-width: 768px) {
+        .header-right {
+          gap: 1.75rem;
+        }
+        .desktop-nav {
+          display: flex;
+        }
+        .menu-toggle,
+        .nav-dropdown {
+          display: none;
+        }
+      }
+
+      /* =========================================================================
+         TOPPSEKSJON (HERO) + DYBDEPARALLAKS + 3D-HOVEDBILDE
+         ========================================================================= */
+      .hero-section {
+        position: relative;
+        padding-top: clamp(3rem, 7vw, 5.5rem);
+        padding-bottom: clamp(3rem, 6vw, 5.5rem);
+        background: radial-gradient(68% 44% at 50% 0%, var(--hero-glow) 0%, transparent 72%);
+      }
+
+      .hero-text-layer {
+        max-width: 860px;
+        margin-inline: auto;
+        text-align: center;
+        will-change: transform;
+      }
+
+      .hero-eyebrow {
+        margin: 0 0 clamp(1.1rem, 2.2vw, 1.5rem);
+        font-size: clamp(0.6875rem, 1.1vw, 0.78rem);
+        font-weight: 500;
+        letter-spacing: clamp(0.14em, 0.35vw, 0.22em);
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .hero-headline {
+        margin: 0 0 clamp(1.25rem, 2.4vw, 1.75rem);
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(2.1rem, 5.8vw, 4.85rem);
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        font-optical-sizing: auto;
+        text-wrap: balance;
+      }
+
+      .hero-headline-line {
+        display: block;
+      }
+
+      .hero-subtext {
+        margin: 0 auto clamp(2rem, 3.6vw, 2.65rem);
+        max-width: 54ch;
+        font-size: clamp(1.03125rem, 1.45vw, 1.25rem);
+        line-height: 1.65;
+        color: var(--text-secondary);
+        font-weight: 400;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* Pille-knapp (gull i mørkt tema, skoggrønn i lyst tema) */
+      .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        min-height: 54px;
+        padding: 0.95rem 2.35rem;
+        background-color: var(--accent);
+        color: var(--accent-ink);
+        font-size: 0.96875rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        border-radius: 9999px;
+        border: 1px solid var(--accent);
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: var(--cta-shadow);
+        transition:
+          background-color 180ms ease,
+          border-color 180ms ease,
+          transform 200ms var(--ease-out),
+          box-shadow 200ms ease;
+      }
+
+      .hero-cta:hover {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: var(--cta-shadow-hover);
+      }
+
+      .hero-cta:active {
+        transform: translateY(0);
+      }
+
+      .hero-cta-arrow {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        transition: transform 200ms var(--ease-out);
+      }
+
+      .hero-cta:hover .hero-cta-arrow {
+        transform: translateX(3px);
+      }
+
+      @media (max-width: 480px) {
+        .hero-cta {
+          width: 100%;
+        }
+      }
+
+      /* Tydelig 3D-perspektivscene for hovedbildet */
+      .hero-photo-scene {
+        margin-top: clamp(2.75rem, 6vw, 4.5rem);
+        perspective: 1150px;
+        perspective-origin: 50% 50%;
+      }
+
+      .hero-photo-3d {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: 620px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--photo-border);
+        background: var(--bg-surface);
+        box-shadow: var(--photo-shadow);
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      .hero-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 24%;
+      }
+
+      .hero-photo-3d::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          transparent 70%,
+          var(--photo-vignette) 100%
+        );
+        pointer-events: none;
+      }
+
+      .hero-photo-fallback {
+        display: none;
+        position: absolute;
+        inset: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 1.35rem;
+        color: var(--accent);
+      }
+
+      .hero-photo-3d.has-error .hero-photo {
+        display: none;
+      }
+
+      .hero-photo-3d.has-error .hero-photo-fallback {
+        display: flex;
+      }
+
+      /* =========================================================================
+         SITAT / STATEMENT-SEKSJON
+         ========================================================================= */
+      .statement-section {
+        padding-block: clamp(5rem, 11vw, 9.5rem);
+      }
+
+      .statement-inner {
+        max-width: 860px;
+        margin-inline: auto;
+        text-align: center;
+        will-change: transform, opacity;
+      }
+
+      .statement-rule {
+        width: 56px;
+        height: 1.5px;
+        margin: 0 auto clamp(1.75rem, 3.5vw, 2.5rem);
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      }
+
+      .statement-quote {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-weight: 300;
+        font-size: clamp(1.75rem, 3.7vw, 3.2rem);
+        line-height: 1.24;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        font-optical-sizing: auto;
+        text-wrap: balance;
+      }
+
+      /* =========================================================================
+         TJENESTER / KOMPETANSE-SEKSJON (3D-KORT + TREKKSPILL)
+         ========================================================================= */
+      .services-section {
+        padding-block: clamp(4rem, 8.5vw, 7.25rem);
+        border-top: 1px solid var(--border-hairline);
+        scroll-margin-top: 80px;
+      }
+
+      .section-eyebrow {
+        margin: 0 0 0.85rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .section-heading {
+        margin: 0 0 clamp(2.25rem, 4.5vw, 3.5rem);
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(2rem, 3.8vw, 3.1rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        font-optical-sizing: auto;
+        text-wrap: balance;
+      }
+
+      .services-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: clamp(1.15rem, 2.2vw, 1.5rem);
+        align-items: start;
+        perspective: 1200px;
+      }
+
+      @media (min-width: 768px) {
+        .services-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .service-card-3d {
+        transform-style: preserve-3d;
+        will-change: transform, opacity;
+      }
+
+      .service-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-hairline);
+        border-radius: 10px;
+        transition:
+          transform 220ms var(--ease-out),
+          border-color 220ms ease,
+          box-shadow 220ms ease,
+          background-color 220ms ease;
+      }
+
+      .service-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--border-accent);
+        box-shadow: var(--card-shadow-hover);
+      }
+
+      .service-card.is-open {
+        border-color: var(--border-accent);
+      }
+
+      .service-heading {
+        margin: 0;
+        font-size: inherit;
+        font-weight: inherit;
+      }
+
+      .service-trigger {
+        width: 100%;
+        min-height: 132px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: clamp(1.4rem, 2.5vw, 1.85rem);
+        background: transparent;
+        border: 0;
+        border-radius: 10px;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .service-trigger-top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .service-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .service-number {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+      }
+
+      .service-icon {
+        width: 20px;
+        height: 20px;
+        color: var(--accent);
+        opacity: 0.9;
+        flex-shrink: 0;
+      }
+
+      .service-chevron {
+        width: 19px;
+        height: 19px;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        transition:
+          transform 260ms var(--ease-out),
+          color 180ms ease;
+      }
+
+      .service-card:hover .service-chevron,
+      .service-card.is-open .service-chevron {
+        color: var(--accent);
+      }
+
+      .service-trigger[aria-expanded="true"] .service-chevron {
+        transform: rotate(180deg);
+      }
+
+      .service-title {
+        display: block;
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(1.25rem, 1.85vw, 1.45rem);
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+      }
+
+      .service-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 300ms var(--ease-out),
+          opacity 240ms ease;
+      }
+
+      .service-panel.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+
+      .service-panel-inner {
+        overflow: hidden;
+      }
+
+      .service-description {
+        margin: 0;
+        padding: 1.2rem clamp(1.4rem, 2.5vw, 1.85rem) clamp(1.5rem, 2.6vw, 1.9rem);
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.96875rem;
+        line-height: 1.72;
+        color: var(--text-secondary);
+      }
+
+      /* =========================================================================
+         KONTAKTSEKSJON
+         ========================================================================= */
+      .contact-section {
+        border-top: 1px solid var(--border-hairline);
+        padding-block: clamp(4.5rem, 9vw, 7.5rem);
+        scroll-margin-top: 80px;
+      }
+
+      .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: clamp(2.5rem, 5vw, 5rem);
+        align-items: start;
+        will-change: transform, opacity;
+      }
+
+      @media (min-width: 820px) {
+        .contact-grid {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        }
+      }
+
+      .contact-intro {
+        margin: 0;
+        max-width: 46ch;
+        font-size: 1.0625rem;
+        line-height: 1.72;
+        color: var(--text-secondary);
+      }
+
+      .contact-details {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .contact-item {
+        padding-block: 1.5rem;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .contact-item:first-child {
+        padding-top: 0.35rem;
+      }
+
+      .contact-label {
+        display: block;
+        margin-bottom: 0.45rem;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .contact-value {
+        display: inline-block;
+        font-family: var(--font-serif);
+        font-size: clamp(1.32rem, 2.3vw, 1.75rem);
+        font-weight: 400;
+        line-height: 1.3;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+        border-bottom: 1px solid transparent;
+        padding-bottom: 2px;
+        word-break: break-word;
+        transition: border-color 180ms ease, color 180ms ease;
+      }
+
+      .contact-value:hover {
+        border-bottom-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .contact-placeholder-note {
+        margin: 0.5rem 0 0;
+        font-size: 0.8125rem;
+        font-style: italic;
+        color: var(--text-muted);
+      }
+
+      .contact-placeholder-note:empty {
+        display: none;
+      }
+
+      /* =========================================================================
+         MINIMAL BUNNTEKST (FOOTER) + ADMIN-KNAPP
+         ========================================================================= */
+      .site-footer {
+        border-top: 1px solid var(--border-hairline);
+        padding-block: clamp(2.5rem, 5vw, 3.75rem);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      @media (min-width: 720px) {
+        .footer-inner {
+          flex-direction: row;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 1.5rem;
+        }
+      }
+
+      .footer-brand {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.5rem;
+      }
+
+      .footer-brand .brand-enger {
+        font-size: 1.25rem;
+      }
+
+      .footer-brand .brand-people {
+        font-size: 0.7rem;
+      }
+
+      .footer-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.75rem 1.5rem;
+      }
+
+      .footer-tagline {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      .admin-trigger {
+        padding: 0.25rem 0.6rem;
+        background: transparent;
+        border: 1px solid var(--border-hairline);
+        border-radius: 5px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 160ms ease,
+          border-color 160ms ease,
+          background-color 160ms ease;
+      }
+
+      .admin-trigger:hover {
+        color: var(--accent);
+        border-color: var(--border-accent);
+        background-color: var(--accent-soft);
+      }
+
+      /* =========================================================================
+         ADMIN-INNLOGGINGSMDAL OG REDIGERINGSMODUS (KUN SYNLIG FOR ADMIN)
+         ========================================================================= */
+      .admin-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        background-color: var(--modal-backdrop);
+        backdrop-filter: blur(6px);
+      }
+
+      .admin-modal-overlay[hidden] {
+        display: none;
+      }
+
+      .admin-modal {
+        width: 100%;
+        max-width: 440px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 1.75rem;
+        box-shadow: var(--card-shadow-hover);
+      }
+
+      .admin-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .admin-modal-title {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: 1.45rem;
+        color: var(--text-primary);
+      }
+
+      .admin-modal-close {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: 1px solid var(--border-hairline);
+        border-radius: 6px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 1.15rem;
+        line-height: 1;
+      }
+
+      .admin-modal-close:hover {
+        color: var(--text-primary);
+        border-color: var(--border-accent);
+      }
+
+      .admin-modal-desc {
+        margin: 0 0 1.4rem;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      .github-login-btn {
+        width: 100%;
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        padding: 0.75rem 1.25rem;
+        background-color: var(--accent);
+        color: var(--accent-ink);
+        border: 1px solid var(--accent);
+        border-radius: 9999px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 180ms ease, opacity 180ms ease;
+      }
+
+      .github-login-btn:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .github-login-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .admin-modal-message {
+        margin: 1rem 0 0;
+        font-size: 0.84375rem;
+        line-height: 1.5;
+        color: var(--accent);
+      }
+
+      .admin-modal-message:empty {
+        display: none;
+      }
+
+      /* Synlig redigeringslinje nederst i redigeringsmodus */
+      .edit-toolbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 95;
+        background-color: var(--toolbar-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border-accent);
+        padding: 0.85rem var(--gutter);
+        box-shadow: 0 -14px 36px -18px rgba(0, 0, 0, 0.35);
+      }
+
+      .edit-toolbar[hidden] {
+        display: none;
+      }
+
+      .edit-toolbar-inner {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem 1.25rem;
+      }
+
+      .edit-status-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.35rem 0.85rem;
+      }
+
+      .edit-status-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .edit-status-feedback {
+        font-size: 0.84375rem;
+        color: var(--text-secondary);
+      }
+
+      .edit-toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      .edit-btn-save {
+        padding: 0.6rem 1.35rem;
+        background-color: var(--accent);
+        color: var(--accent-ink);
+        border: 1px solid var(--accent);
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 160ms ease, opacity 160ms ease;
+      }
+
+      .edit-btn-save:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .edit-btn-save:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .edit-btn-secondary {
+        padding: 0.6rem 1.15rem;
+        background-color: transparent;
+        color: var(--text-primary);
+        border: 1px solid var(--border-hairline);
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 160ms ease, background-color 160ms ease;
+      }
+
+      .edit-btn-secondary:hover {
+        border-color: var(--border-accent);
+        background-color: var(--accent-soft);
+      }
+
+      /* Visuell markering av redigerbare tekster i admin-modus */
+      body.is-editing [data-edit] {
+        outline: 1px dashed var(--border-accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+        cursor: text;
+      }
+
+      body.is-editing [data-edit]:focus {
+        outline: 2px solid var(--accent);
+        background-color: var(--accent-soft);
+      }
+
+      /* Respekterer brukerens innstilling for redusert bevegelse */
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        body,
+        .site-header,
+        .service-card,
+        .service-panel,
+        .service-chevron,
+        .hero-cta,
+        .nav-dropdown,
+        .theme-toggle {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body id="topp">
+    <a class="skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
+
+    <!-- Fast fremdriftslinje øverst (gull i mørkt tema, skoggrønn i lyst tema) -->
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scroll-progress"></div>
+    </div>
+
+    <!-- =========================================================================
+         TOPPFELT (STICKY HEADER)
+         ========================================================================= -->
+    <header class="site-header" id="toppfelt">
+      <div class="container">
+        <div class="header-inner">
+          <a href="#topp" class="brand-link" aria-label="Enger PEOPLEADVISORY – til toppen">
+            <span class="brand-enger" data-edit="merkevare.navnDel1">Enger</span>
+            <span class="brand-people" data-edit="merkevare.navnDel2">PEOPLEADVISORY</span>
+          </a>
+
+          <div class="header-right">
+            <nav class="desktop-nav" aria-label="Hovedmeny">
+              <a href="#tjenester" data-edit="merkevare.menyKompetanse">Kompetanse</a>
+              <a href="#kontakt" data-edit="merkevare.menyKontakt">Ta kontakt</a>
+            </nav>
+
+            <!-- Temavelger (sol / måne) -->
+            <button
+              type="button"
+              class="theme-toggle"
+              id="tema-knapp"
+              aria-label="Bytt fargetema"
+              title="Bytt mellom mørkt og lyst tema"
+            >
+              <!-- Sol-ikon (vises i mørkt tema for å bytte til lyst) -->
+              <svg
+                class="icon-sun"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <!-- Måne-ikon (vises i lyst tema for å bytte til mørkt) -->
+              <svg
+                class="icon-moon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="menu-toggle"
+              id="meny-knapp"
+              aria-label="Åpne navigasjonsmeny"
+              aria-expanded="false"
+              aria-controls="hovedmeny"
+            >
+              <span class="menu-icon" aria-hidden="true">
+                <span></span>
+                <span></span>
+              </span>
+            </button>
+          </div>
+
+          <nav class="nav-dropdown" id="hovedmeny" aria-label="Mobilmeny">
+            <ul>
+              <li>
+                <a href="#tjenester" data-sync="merkevare.menyKompetanse">Kompetanse</a>
+              </li>
+              <li>
+                <a href="#kontakt" data-sync="merkevare.menyKontakt">Ta kontakt</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="hovedinnhold">
+      <!-- =======================================================================
+           1. TOPPSEKSJON (HERO) + PARALLAKS + 3D-HOVEDBILDE
+           ======================================================================= -->
+      <section class="hero-section" id="hero-seksjon" aria-labelledby="hero-overskrift">
+        <div class="container">
+          <div class="hero-text-layer" id="hero-tekstlag">
+            <p class="hero-eyebrow hero-enter" data-edit="hero.overtekst">
+              STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING
+            </p>
+
+            <h1 class="hero-headline hero-enter" id="hero-overskrift">
+              <span class="hero-headline-line" data-edit="hero.overskriftLinje1">
+                Menneskelig innsikt.
+              </span>
+              <span class="hero-headline-line" data-edit="hero.overskriftLinje2">
+                Strategisk kraft.
+              </span>
+            </h1>
+
+            <p class="hero-subtext hero-enter" data-edit="hero.undertekst">
+              Rådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning.
+            </p>
+
+            <div class="hero-actions hero-enter">
+              <a href="#kontakt" class="hero-cta" id="hero-cta-knapp">
+                <span data-edit="hero.knappTekst">Ta kontakt for en samtale</span>
+                <svg
+                  class="hero-cta-arrow"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-photo-scene" id="hero-bilde-scene">
+            <div class="hero-photo-3d" id="hero-bilde-3d">
+              <img
+                id="hero-bilde"
+                class="hero-photo"
+                src="/src/assets/images/hero_advisory_meeting_1796936125416.jpg"
+                alt="Fire personer rundt et rundt eikebord i et lyst, moderne kontor, der en kvinne leder samtalen med bærbar PC på bordet"
+                referrerpolicy="no-referrer"
+              />
+              <div class="hero-photo-fallback" aria-hidden="true">Enger PEOPLEADVISORY</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+           2. SITAT / STATEMENT-SEKSJON
+           ======================================================================= -->
+      <section class="statement-section" id="uttalelse" aria-label="Sitat">
+        <div class="container">
+          <div class="statement-inner" id="sitat-beholder">
+            <div class="statement-rule" aria-hidden="true"></div>
+            <blockquote class="statement-quote" data-edit="sitat.tekst">
+              Gode beslutninger starter med mennesker man forstår — og en strategi man tror på.
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+           3. TJENESTER / KOMPETANSE (3D-ROTASJON + TREKKSPILL)
+           ======================================================================= -->
+      <section class="services-section" id="tjenester" aria-labelledby="tjenester-tittel">
+        <div class="container">
+          <p class="section-eyebrow" data-edit="tjenester.overtekst">VÅRE FAGOMRÅDER</p>
+          <h2 class="section-heading" id="tjenester-tittel" data-edit="tjenester.overskrift">
+            Kompetanse som skaper verdi
+          </h2>
+
+          <div class="services-grid">
+            <!-- Kort 1 -->
+            <div class="service-card-3d" data-card-3d="0">
+              <article class="service-card" data-service-index="0">
+                <h3 class="service-heading">
+                  <button
+                    type="button"
+                    class="service-trigger"
+                    id="tjeneste-knapp-0"
+                    aria-expanded="false"
+                    aria-controls="tjeneste-panel-0"
+                  >
+                    <span class="service-trigger-top">
+                      <span class="service-meta">
+                        <span class="service-number" data-edit="tjenester.kort.0.nummer">01</span>
+                        <svg
+                          class="service-icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="9.5" />
+                          <polygon points="15.7 8.3 13.8 13.8 8.3 15.7 10.2 10.2 15.7 8.3" />
+                        </svg>
+                      </span>
+                      <svg
+                        class="service-chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </span>
+                    <span class="service-title" data-edit="tjenester.kort.0.tittel">
+                      Strategisk HR-rådgivning
+                    </span>
+                  </button>
+                </h3>
+                <div
+                  class="service-panel"
+                  id="tjeneste-panel-0"
+                  role="region"
+                  aria-labelledby="tjeneste-knapp-0"
+                  hidden
+                >
+                  <div class="service-panel-inner">
+                    <p class="service-description" data-edit="tjenester.kort.0.beskrivelse">
+                      Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet
+                      støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser
+                      som varer over tid.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Kort 2 -->
+            <div class="service-card-3d" data-card-3d="1">
+              <article class="service-card" data-service-index="1">
+                <h3 class="service-heading">
+                  <button
+                    type="button"
+                    class="service-trigger"
+                    id="tjeneste-knapp-1"
+                    aria-expanded="false"
+                    aria-controls="tjeneste-panel-1"
+                  >
+                    <span class="service-trigger-top">
+                      <span class="service-meta">
+                        <span class="service-number" data-edit="tjenester.kort.1.nummer">02</span>
+                        <svg
+                          class="service-icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="5.5" r="2.25" />
+                          <circle cx="6" cy="18" r="2.25" />
+                          <circle cx="18" cy="18" r="2.25" />
+                          <path d="M12 7.75v4.25" />
+                          <path d="M12 12H6v3.75" />
+                          <path d="M12 12h6v3.75" />
+                        </svg>
+                      </span>
+                      <svg
+                        class="service-chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </span>
+                    <span class="service-title" data-edit="tjenester.kort.1.tittel">
+                      Organisasjonsutvikling
+                    </span>
+                  </button>
+                </h3>
+                <div
+                  class="service-panel"
+                  id="tjeneste-panel-1"
+                  role="region"
+                  aria-labelledby="tjeneste-knapp-1"
+                  hidden
+                >
+                  <div class="service-panel-inner">
+                    <p class="service-description" data-edit="tjenester.kort.1.beskrivelse">
+                      Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer
+                      og kultur som gjør det lettere å lykkes sammen.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Kort 3 -->
+            <div class="service-card-3d" data-card-3d="2">
+              <article class="service-card" data-service-index="2">
+                <h3 class="service-heading">
+                  <button
+                    type="button"
+                    class="service-trigger"
+                    id="tjeneste-knapp-2"
+                    aria-expanded="false"
+                    aria-controls="tjeneste-panel-2"
+                  >
+                    <span class="service-trigger-top">
+                      <span class="service-meta">
+                        <span class="service-number" data-edit="tjenester.kort.2.nummer">03</span>
+                        <svg
+                          class="service-icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="9" cy="8" r="3" />
+                          <path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+                          <circle cx="16.5" cy="9.25" r="2.25" />
+                          <path d="M16.5 14.5c2.2 0 4 1.5 4 4" />
+                        </svg>
+                      </span>
+                      <svg
+                        class="service-chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </span>
+                    <span class="service-title" data-edit="tjenester.kort.2.tittel">Lederstøtte</span>
+                  </button>
+                </h3>
+                <div
+                  class="service-panel"
+                  id="tjeneste-panel-2"
+                  role="region"
+                  aria-labelledby="tjeneste-knapp-2"
+                  hidden
+                >
+                  <div class="service-panel-inner">
+                    <p class="service-description" data-edit="tjenester.kort.2.beskrivelse">
+                      En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og
+                      beslutninger som krever både klokskap og mot.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Kort 4 -->
+            <div class="service-card-3d" data-card-3d="3">
+              <article class="service-card" data-service-index="3">
+                <h3 class="service-heading">
+                  <button
+                    type="button"
+                    class="service-trigger"
+                    id="tjeneste-knapp-3"
+                    aria-expanded="false"
+                    aria-controls="tjeneste-panel-3"
+                  >
+                    <span class="service-trigger-top">
+                      <span class="service-meta">
+                        <span class="service-number" data-edit="tjenester.kort.3.nummer">04</span>
+                        <svg
+                          class="service-icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 4v16" />
+                          <path d="M8 20h8" />
+                          <path d="M5 8h14" />
+                          <path d="m6 8-2.5 5.5a3 3 0 0 0 5 0L6 8Z" />
+                          <path d="m18 8-2.5 5.5a3 3 0 0 0 5 0L18 8Z" />
+                        </svg>
+                      </span>
+                      <svg
+                        class="service-chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </span>
+                    <span class="service-title" data-edit="tjenester.kort.3.tittel">Arbeidsrett</span>
+                  </button>
+                </h3>
+                <div
+                  class="service-panel"
+                  id="tjeneste-panel-3"
+                  role="region"
+                  aria-labelledby="tjeneste-knapp-3"
+                  hidden
+                >
+                  <div class="service-panel-inner">
+                    <p class="service-description" data-edit="tjenester.kort.3.beskrivelse">
+                      Klare råd om arbeidsrettslige spørsmål, slik at du kan ta riktige beslutninger
+                      og unngå kostbare feil.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+           4. KONTAKTSEKSJON
+           ======================================================================= -->
+      <section class="contact-section" id="kontakt" aria-labelledby="kontakt-tittel">
+        <div class="container">
+          <div class="contact-grid" id="kontakt-beholder">
+            <div>
+              <p class="section-eyebrow" data-edit="kontakt.overtekst">UFORPLIKTENDE SAMTALE</p>
+              <h2 class="section-heading" id="kontakt-tittel" data-edit="kontakt.overskrift">
+                Ta kontakt
+              </h2>
+              <p class="contact-intro" data-edit="kontakt.tekst">
+                Ønsker du en uforpliktende samtale om mennesker, ledelse eller veien videre for
+                virksomheten? Ta gjerne kontakt på e-post eller telefon.
+              </p>
+            </div>
+
+            <div class="contact-details">
+              <div class="contact-item">
+                <span class="contact-label" data-edit="kontakt.epostEtikett">E-post</span>
+                <a
+                  href="mailto:post@engerpeopleadvisory.no"
+                  class="contact-value"
+                  id="kontakt-epost-lenke"
+                  data-edit="kontakt.epostAdresse"
+                >
+                  post@engerpeopleadvisory.no
+                </a>
+                <p class="contact-placeholder-note" data-edit="kontakt.epostPlassholderMerknad">
+                  Plassholder – erstattes med faktisk e-postadresse
+                </p>
+              </div>
+
+              <div class="contact-item">
+                <span class="contact-label" data-edit="kontakt.telefonEtikett">Telefon</span>
+                <a
+                  href="tel:+4700000000"
+                  class="contact-value"
+                  id="kontakt-telefon-lenke"
+                  data-edit="kontakt.telefonNummer"
+                >
+                  +47 00 00 00 00
+                </a>
+                <p class="contact-placeholder-note" data-edit="kontakt.telefonPlassholderMerknad">
+                  Plassholder – erstattes med faktisk telefonnummer
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================================
+         MINIMAL BUNNTEKST (FOOTER) + ADMIN-KNAPP
+         ========================================================================= -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <div class="footer-brand">
+            <span class="brand-enger" data-sync="merkevare.navnDel1">Enger</span>
+            <span class="brand-people" data-sync="merkevare.navnDel2">PEOPLEADVISORY</span>
+          </div>
+          <div class="footer-right">
+            <p class="footer-tagline" data-edit="bunntekst.slagord">
+              Strategisk HR- og virksomhetsrådgivning
+            </p>
+            <button type="button" class="admin-trigger" id="admin-knapp">Admin</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- =========================================================================
+         ADMIN-INNLOGGINGSMDAL (SKJULT FOR VANLIGE BESØKENDE)
+         ========================================================================= -->
+    <div
+      class="admin-modal-overlay"
+      id="admin-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-modal-tittel"
+      hidden
+    >
+      <div class="admin-modal">
+        <div class="admin-modal-header">
+          <h2 class="admin-modal-title" id="admin-modal-tittel">Admin-innlogging</h2>
+          <button
+            type="button"
+            class="admin-modal-close"
+            id="admin-modal-lukk"
+            aria-label="Lukk vindu"
+          >
+            &times;
+          </button>
+        </div>
+        <p class="admin-modal-desc">
+          Logg inn med din GitHub-konto (inkludert totrinnsbekreftelse) for å redigere tekstene
+          direkte på siden og lagre dem til nettstedet.
+        </p>
+        <button type="button" class="github-login-btn" id="github-login-knapp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"
+            />
+          </svg>
+          <span>Logg inn med GitHub</span>
+        </button>
+        <p class="admin-modal-message" id="admin-modal-melding" role="alert"></p>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         REDIGERINGSLINJE (KUN SYNLIG NÅR ADMIN ER INNLOGGET)
+         ========================================================================= -->
+    <div
+      class="edit-toolbar"
+      id="redigeringslinje"
+      role="region"
+      aria-label="Redigeringsverktøy"
+      hidden
+    >
+      <div class="edit-toolbar-inner">
+        <div class="edit-status-group">
+          <span class="edit-status-label" id="redigering-status">Redigerer</span>
+          <span class="edit-status-feedback" id="redigering-melding" role="status">
+            Klikk på en tekst på siden for å endre den.
+          </span>
+        </div>
+        <div class="edit-toolbar-actions">
+          <button type="button" class="edit-btn-save" id="lagre-knapp">Redigerer — Lagre</button>
+          <button type="button" class="edit-btn-secondary" id="avbryt-knapp">Avbryt</button>
+          <button type="button" class="edit-btn-secondary" id="loggut-knapp">Logg ut</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         JAVASCRIPT – TEMA, CONTENT.JSON, 3D-SCROLL, TREKKSPILL OG ADMIN-MODUS
+         ========================================================================= -->
+    <script>
+      window.addEventListener("DOMContentLoaded", function () {
+        "use strict";
+
+        /* -----------------------------------------------------------------------
+           0. Reserveinnhold hvis content.json mot formodning ikke kan lastes
+           ----------------------------------------------------------------------- */
+        var FALLBACK_CONTENT = {
+          merkevare: {
+            navnDel1: "Enger",
+            navnDel2: "PEOPLEADVISORY",
+            menyKompetanse: "Kompetanse",
+            menyKontakt: "Ta kontakt"
+          },
+          hero: {
+            overtekst: "STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING",
+            overskriftLinje1: "Menneskelig innsikt.",
+            overskriftLinje2: "Strategisk kraft.",
+            undertekst:
+              "Rådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning.",
+            knappTekst: "Ta kontakt for en samtale",
+            bildeUrl: "/src/assets/images/hero_advisory_meeting_1796936125416.jpg",
+            bildeAlt:
+              "Fire personer rundt et rundt eikebord i et lyst, moderne kontor, der en kvinne leder samtalen med bærbar PC på bordet"
+          },
+          sitat: {
+            tekst:
+              "Gode beslutninger starter med mennesker man forstår — og en strategi man tror på."
+          },
+          tjenester: {
+            overtekst: "VÅRE FAGOMRÅDER",
+            overskrift: "Kompetanse som skaper verdi",
+            kort: [
+              {
+                nummer: "01",
+                tittel: "Strategisk HR-rådgivning",
+                beskrivelse:
+                  "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid."
+              },
+              {
+                nummer: "02",
+                tittel: "Organisasjonsutvikling",
+                beskrivelse:
+                  "Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer og kultur som gjør det lettere å lykkes sammen."
+              },
+              {
+                nummer: "03",
+                tittel: "Lederstøtte",
+                beskrivelse:
+                  "En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og beslutninger som krever både klokskap og mot."
+              },
+              {
+                nummer: "04",
+                tittel: "Arbeidsrett",
+                beskrivelse:
+                  "Klare råd om arbeidsrettslige spørsmål, slik at du kan ta riktige beslutninger og unngå kostbare feil."
+              }
+            ]
+          },
+          kontakt: {
+            overtekst: "UFORPLIKTENDE SAMTALE",
+            overskrift: "Ta kontakt",
+            tekst:
+              "Ønsker du en uforpliktende samtale om mennesker, ledelse eller veien videre for virksomheten? Ta gjerne kontakt på e-post eller telefon.",
+            epostEtikett: "E-post",
+            epostAdresse: "post@engerpeopleadvisory.no",
+            epostPlassholderMerknad: "Plassholder – erstattes med faktisk e-postadresse",
+            telefonEtikett: "Telefon",
+            telefonNummer: "+47 00 00 00 00",
+            telefonPlassholderMerknad: "Plassholder – erstattes med faktisk telefonnummer"
+          },
+          bunntekst: {
+            slagord: "Strategisk HR- og virksomhetsrådgivning"
+          }
+        };
+
+        var aktivtInnhold = JSON.parse(JSON.stringify(FALLBACK_CONTENT));
+        var erRedigeringsmodus = false;
+        var innloggetBruker = null;
+        var oauthPopup = null;
+        var oauthPollTimer = null;
+
+        /* Hjelpere for å lese og skrive nøstede stier i content.json */
+        function hentSti(obj, sti) {
+          var deler = sti.split(".");
+          var gjeldende = obj;
+          for (var i = 0; i < deler.length; i++) {
+            if (gjeldende == null) return undefined;
+            var nokkel = /^\d+$/.test(deler[i]) ? Number(deler[i]) : deler[i];
+            gjeldende = gjeldende[nokkel];
+          }
+          return gjeldende;
+        }
+
+        function settSti(obj, sti, verdi) {
+          var deler = sti.split(".");
+          var gjeldende = obj;
+          for (var i = 0; i < deler.length - 1; i++) {
+            var nokkel = /^\d+$/.test(deler[i]) ? Number(deler[i]) : deler[i];
+            if (gjeldende[nokkel] == null) gjeldende[nokkel] = {};
+            gjeldende = gjeldende[nokkel];
+          }
+          var siste = /^\d+$/.test(deler[deler.length - 1])
+            ? Number(deler[deler.length - 1])
+            : deler[deler.length - 1];
+          gjeldende[siste] = verdi;
+        }
+
+        function erTryggBildeUrl(url) {
+          if (typeof url !== "string" || !url.trim()) return false;
+          if (url.startsWith("/") && !url.startsWith("//")) return true;
+          try {
+            var parsed = new URL(url);
+            return parsed.protocol === "https:";
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function oppdaterDomFraInnhold(data) {
+          document.querySelectorAll("[data-edit]").forEach(function (el) {
+            var sti = el.getAttribute("data-edit");
+            var verdi = hentSti(data, sti);
+            if (typeof verdi === "string") {
+              el.textContent = verdi;
+            }
+          });
+
+          document.querySelectorAll("[data-sync]").forEach(function (el) {
+            var sti = el.getAttribute("data-sync");
+            var verdi = hentSti(data, sti);
+            if (typeof verdi === "string") {
+              el.textContent = verdi;
+            }
+          });
+
+          var bildeEl = document.getElementById("hero-bilde");
+          if (bildeEl && data.hero) {
+            if (erTryggBildeUrl(data.hero.bildeUrl)) {
+              bildeEl.src = data.hero.bildeUrl;
+            }
+            if (typeof data.hero.bildeAlt === "string") {
+              bildeEl.alt = data.hero.bildeAlt;
+            }
+          }
+
+          var epostLenke = document.getElementById("kontakt-epost-lenke");
+          if (epostLenke && data.kontakt && typeof data.kontakt.epostAdresse === "string") {
+            epostLenke.href = "mailto:" + data.kontakt.epostAdresse.trim();
+          }
+
+          var telefonLenke = document.getElementById("kontakt-telefon-lenke");
+          if (telefonLenke && data.kontakt && typeof data.kontakt.telefonNummer === "string") {
+            telefonLenke.href = "tel:" + data.kontakt.telefonNummer.replace(/\s+/g, "");
+          }
+        }
+
+        /* Last content.json fra serveren ved oppstart */
+        function lastInnholdFraJson() {
+          return fetch("/content.json", { cache: "no-store" })
+            .then(function (resp) {
+              if (!resp.ok) throw new Error("Kunne ikke laste content.json");
+              return resp.json();
+            })
+            .then(function (jsonData) {
+              if (jsonData && jsonData.hero && jsonData.tjenester) {
+                aktivtInnhold = jsonData;
+                oppdaterDomFraInnhold(aktivtInnhold);
+              }
+            })
+            .catch(function () {
+              /* Bruker trygt reserveinnhold dersom content.json ikke er tilgjengelig */
+              oppdaterDomFraInnhold(aktivtInnhold);
+            });
+        }
+
+        lastInnholdFraJson().then(function () {
+          if (window.ScrollTrigger) {
+            window.ScrollTrigger.refresh();
+          }
+        });
+
+        /* Reserveløsning hvis bildet ikke skulle laste */
+        var heroBildeEl = document.getElementById("hero-bilde");
+        var heroBilde3d = document.getElementById("hero-bilde-3d");
+        if (heroBildeEl && heroBilde3d) {
+          heroBildeEl.addEventListener("error", function () {
+            heroBilde3d.classList.add("has-error");
+          });
+        }
+
+        /* -----------------------------------------------------------------------
+           1. Temavelger (Mørkt / Lyst tema med localStorage)
+           ----------------------------------------------------------------------- */
+        var temaKnapp = document.getElementById("tema-knapp");
+
+        function oppdaterTemaKnappTilstand(tema) {
+          if (!temaKnapp) return;
+          var erLyst = tema === "light";
+          temaKnapp.setAttribute("aria-pressed", String(erLyst));
+          temaKnapp.setAttribute(
+            "aria-label",
+            erLyst ? "Bytt til mørkt tema" : "Bytt til lyst tema"
+          );
+        }
+
+        function settTema(nyttTema, lagre) {
+          document.documentElement.setAttribute("data-theme", nyttTema);
+          oppdaterTemaKnappTilstand(nyttTema);
+          if (lagre) {
+            try {
+              window.localStorage.setItem("enger_theme", nyttTema);
+            } catch (e) {}
+          }
+        }
+
+        oppdaterTemaKnappTilstand(document.documentElement.getAttribute("data-theme") || "dark");
+
+        if (temaKnapp) {
+          temaKnapp.addEventListener("click", function () {
+            var gjeldende = document.documentElement.getAttribute("data-theme") || "dark";
+            settTema(gjeldende === "dark" ? "light" : "dark", true);
+          });
+        }
+
+        /* -----------------------------------------------------------------------
+           2. Sticky header-tilstand
+           ----------------------------------------------------------------------- */
+        var toppfelt = document.getElementById("toppfelt");
+        var fremdriftslinje = document.getElementById("scroll-progress");
+
+        function oppdaterToppfelt() {
+          var y = window.scrollY || window.pageYOffset || 0;
+          if (toppfelt) {
+            toppfelt.classList.toggle("is-scrolled", y > 16);
+          }
+        }
+        oppdaterToppfelt();
+        window.addEventListener("scroll", oppdaterToppfelt, { passive: true });
+
+        /* -----------------------------------------------------------------------
+           3. Mobil nedtrekksmeny
+           ----------------------------------------------------------------------- */
+        var menyKnapp = document.getElementById("meny-knapp");
+        var hovedmeny = document.getElementById("hovedmeny");
+
+        function settMenyApen(apen) {
+          if (!menyKnapp || !hovedmeny) return;
+          menyKnapp.setAttribute("aria-expanded", String(apen));
+          menyKnapp.setAttribute(
+            "aria-label",
+            apen ? "Lukk navigasjonsmeny" : "Åpne navigasjonsmeny"
+          );
+          hovedmeny.classList.toggle("is-open", apen);
+        }
+
+        if (menyKnapp && hovedmeny) {
+          menyKnapp.addEventListener("click", function (event) {
+            event.stopPropagation();
+            settMenyApen(menyKnapp.getAttribute("aria-expanded") !== "true");
+          });
+
+          hovedmeny.querySelectorAll("a").forEach(function (lenke) {
+            lenke.addEventListener("click", function () {
+              settMenyApen(false);
+            });
+          });
+
+          document.addEventListener("click", function (event) {
+            if (
+              hovedmeny.classList.contains("is-open") &&
+              !hovedmeny.contains(event.target) &&
+              !menyKnapp.contains(event.target)
+            ) {
+              settMenyApen(false);
+            }
+          });
+
+          document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && hovedmeny.classList.contains("is-open")) {
+              settMenyApen(false);
+              menyKnapp.focus();
+            }
+          });
+        }
+
+        /* -----------------------------------------------------------------------
+           4. Klikkbare tjenestekort med trekkspill-animasjon
+           ----------------------------------------------------------------------- */
+        function settKortTilstand(knapp, skalApne) {
+          var kort = knapp.closest(".service-card");
+          var panelId = knapp.getAttribute("aria-controls");
+          var panel = panelId ? document.getElementById(panelId) : null;
+          if (!kort || !panel) return;
+
+          knapp.setAttribute("aria-expanded", String(skalApne));
+          kort.classList.toggle("is-open", skalApne);
+
+          if (skalApne) {
+            panel.hidden = false;
+            window.requestAnimationFrame(function () {
+              panel.classList.add("is-open");
+            });
+          } else {
+            panel.classList.remove("is-open");
+            window.setTimeout(function () {
+              if (knapp.getAttribute("aria-expanded") !== "true") {
+                panel.hidden = true;
+              }
+              if (window.ScrollTrigger) {
+                window.ScrollTrigger.refresh();
+              }
+            }, 310);
+          }
+
+          if (skalApne && window.ScrollTrigger) {
+            window.setTimeout(function () {
+              window.ScrollTrigger.refresh();
+            }, 320);
+          }
+        }
+
+        document.querySelectorAll(".service-trigger").forEach(function (knapp) {
+          knapp.addEventListener("click", function (event) {
+            /* I redigeringsmodus skal klikk i teksten la deg skrive uten å lukke kortet */
+            if (erRedigeringsmodus && event.target.closest("[contenteditable='true']")) {
+              return;
+            }
+            var skalApne = knapp.getAttribute("aria-expanded") !== "true";
+            settKortTilstand(knapp, skalApne);
+          });
+        });
+
+        /* -----------------------------------------------------------------------
+           5. Admin-innlogging (GitHub OAuth) og direkte redigeringsmodus
+           ----------------------------------------------------------------------- */
+        var adminKnapp = document.getElementById("admin-knapp");
+        var adminModal = document.getElementById("admin-modal");
+        var adminModalLukk = document.getElementById("admin-modal-lukk");
+        var githubLoginKnapp = document.getElementById("github-login-knapp");
+        var adminModalMelding = document.getElementById("admin-modal-melding");
+        var redigeringslinje = document.getElementById("redigeringslinje");
+        var redigeringStatus = document.getElementById("redigering-status");
+        var redigeringMelding = document.getElementById("redigering-melding");
+        var lagreKnapp = document.getElementById("lagre-knapp");
+        var avbrytKnapp = document.getElementById("avbryt-knapp");
+        var loggutKnapp = document.getElementById("loggut-knapp");
+
+        function stoppOauthPolling() {
+          if (oauthPollTimer !== null) {
+            window.clearInterval(oauthPollTimer);
+            oauthPollTimer = null;
+          }
+        }
+
+        function apneAdminModal() {
+          if (!adminModal) return;
+          adminModalMelding.textContent = "";
+          adminModal.hidden = false;
+          if (githubLoginKnapp) githubLoginKnapp.focus();
+        }
+
+        function lukkAdminModal() {
+          if (!adminModal) return;
+          adminModal.hidden = true;
+          stoppOauthPolling();
+          if (githubLoginKnapp) githubLoginKnapp.disabled = false;
+        }
+
+        function forhindreLenkeKlikkUnderRedigering(event) {
+          if (erRedigeringsmodus) {
+            event.preventDefault();
+          }
+        }
+
+        function rensLimInnTilRenTekst(event) {
+          if (!erRedigeringsmodus) return;
+          event.preventDefault();
+          var renTekst = (event.clipboardData || window.clipboardData).getData("text/plain");
+          if (window.getSelection) {
+            var sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+              var range = sel.getRangeAt(0);
+              range.deleteContents();
+              range.insertNode(document.createTextNode(renTekst));
+              range.collapse(false);
+            }
+          }
+        }
+
+        function aktiverRedigeringsmodus(bruker) {
+          erRedigeringsmodus = true;
+          innloggetBruker = bruker || innloggetBruker;
+          lukkAdminModal();
+          document.body.classList.add("is-editing");
+          if (redigeringslinje) redigeringslinje.hidden = false;
+          if (redigeringStatus) {
+            redigeringStatus.textContent =
+              innloggetBruker && innloggetBruker.login
+                ? "Redigerer (" + innloggetBruker.login + ")"
+                : "Redigerer";
+          }
+          if (redigeringMelding) {
+            redigeringMelding.textContent = "Klikk på en tekst på siden for å endre den.";
+          }
+
+          /* Åpne alle fire tjenestekort slik at alle beskrivelser kan redigeres direkte */
+          document.querySelectorAll(".service-trigger").forEach(function (knapp) {
+            settKortTilstand(knapp, true);
+          });
+
+          document.querySelectorAll("[data-edit]").forEach(function (el) {
+            el.setAttribute("contenteditable", "true");
+            el.addEventListener("paste", rensLimInnTilRenTekst);
+          });
+
+          document
+            .querySelectorAll("a[href^='#'], #kontakt-epost-lenke, #kontakt-telefon-lenke")
+            .forEach(function (lenke) {
+              lenke.addEventListener("click", forhindreLenkeKlikkUnderRedigering);
+            });
+        }
+
+        function avsluttRedigeringsmodus(gjenopprettOriginal) {
+          erRedigeringsmodus = false;
+          document.body.classList.remove("is-editing");
+          if (redigeringslinje) redigeringslinje.hidden = true;
+
+          document.querySelectorAll("[data-edit]").forEach(function (el) {
+            el.removeAttribute("contenteditable");
+            el.removeEventListener("paste", rensLimInnTilRenTekst);
+          });
+
+          document
+            .querySelectorAll("a[href^='#'], #kontakt-epost-lenke, #kontakt-telefon-lenke")
+            .forEach(function (lenke) {
+              lenke.removeEventListener("click", forhindreLenkeKlikkUnderRedigering);
+            });
+
+          if (gjenopprettOriginal) {
+            oppdaterDomFraInnhold(aktivtInnhold);
+          }
+        }
+
+        function samleRedigertInnhold() {
+          var kopi = JSON.parse(JSON.stringify(aktivtInnhold));
+          document.querySelectorAll("[data-edit]").forEach(function (el) {
+            var sti = el.getAttribute("data-edit");
+            if (sti) {
+              settSti(kopi, sti, (el.textContent || "").trim());
+            }
+          });
+          return kopi;
+        }
+
+        function sjekkAdminStatus() {
+          return fetch("/api/auth?action=status", { credentials: "include" })
+            .then(function (resp) {
+              if (!resp.ok) return { authenticated: false, user: null };
+              return resp.json();
+            })
+            .catch(function () {
+              return { authenticated: false, user: null };
+            });
+        }
+
+        if (adminKnapp) {
+          adminKnapp.addEventListener("click", function () {
+            if (erRedigeringsmodus) {
+              redigeringslinje.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              return;
+            }
+            sjekkAdminStatus().then(function (status) {
+              if (status && status.authenticated) {
+                aktiverRedigeringsmodus(status.user);
+              } else {
+                apneAdminModal();
+              }
+            });
+          });
+        }
+
+        if (adminModalLukk) {
+          adminModalLukk.addEventListener("click", lukkAdminModal);
+        }
+
+        if (adminModal) {
+          adminModal.addEventListener("click", function (event) {
+            if (event.target === adminModal) lukkAdminModal();
+          });
+        }
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && adminModal && !adminModal.hidden) {
+            lukkAdminModal();
+          }
+        });
+
+        /* Lytt kun til meldinger fra samme opprinnelse (exact same origin) og aktiv popup */
+        window.addEventListener("message", function (event) {
+          if (event.origin !== window.location.origin) return;
+          if (oauthPopup && event.source !== oauthPopup) return;
+          if (!event.data || typeof event.data !== "object") return;
+
+          if (event.data.type === "OAUTH_AUTH_SUCCESS") {
+            stoppOauthPolling();
+            oauthPopup = null;
+            aktiverRedigeringsmodus(event.data.user || null);
+          } else if (event.data.type === "OAUTH_AUTH_ERROR") {
+            stoppOauthPolling();
+            oauthPopup = null;
+            if (githubLoginKnapp) githubLoginKnapp.disabled = false;
+            if (adminModalMelding) {
+              adminModalMelding.textContent =
+                event.data.error || "Innlogging med GitHub ble avbrutt eller feilet.";
+            }
+          }
+        });
+
+        if (githubLoginKnapp) {
+          githubLoginKnapp.addEventListener("click", function () {
+            adminModalMelding.textContent = "";
+            githubLoginKnapp.disabled = true;
+
+            fetch("/api/auth?action=url", { credentials: "include" })
+              .then(function (resp) {
+                return resp.json().then(function (data) {
+                  if (!resp.ok || !data.url) {
+                    throw new Error(
+                      data.error ||
+                        "GitHub OAuth er ikke aktivert i dette miljøet. Konfigurer miljøvariabler i Cloudflare Pages (se README.md)."
+                    );
+                  }
+                  return data.url;
+                });
+              })
+              .then(function (authorizeUrl) {
+                var popup = window.open(authorizeUrl, "github_oauth_popup", "width=600,height=720");
+                if (!popup) {
+                  githubLoginKnapp.disabled = false;
+                  adminModalMelding.textContent =
+                    "Nettleseren blokkerte innloggingsvinduet. Tillat sprettoppvinduer og prøv igjen.";
+                  return;
+                }
+                oauthPopup = popup;
+                stoppOauthPolling();
+                oauthPollTimer = window.setInterval(function () {
+                  if (!popup.closed) return;
+                  stoppOauthPolling();
+                  oauthPopup = null;
+                  githubLoginKnapp.disabled = false;
+                  sjekkAdminStatus().then(function (status) {
+                    if (status && status.authenticated) {
+                      aktiverRedigeringsmodus(status.user);
+                    }
+                  });
+                }, 500);
+              })
+              .catch(function (err) {
+                githubLoginKnapp.disabled = false;
+                adminModalMelding.textContent =
+                  err && err.message
+                    ? err.message
+                    : "Kunne ikke starte GitHub-innlogging. Kontroller Cloudflare Pages-oppsettet.";
+              });
+          });
+        }
+
+        if (lagreKnapp) {
+          lagreKnapp.addEventListener("click", function () {
+            var oppdatert = samleRedigertInnhold();
+            lagreKnapp.disabled = true;
+            if (redigeringMelding) {
+              redigeringMelding.textContent = "Lagrer endringer til GitHub ...";
+            }
+
+            fetch("/api/save", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(oppdatert)
+            })
+              .then(function (resp) {
+                return resp.json().then(function (data) {
+                  if (!resp.ok) {
+                    throw new Error(data.error || "Kunne ikke lagre endringene.");
+                  }
+                  return data;
+                });
+              })
+              .then(function (result) {
+                aktivtInnhold = oppdatert;
+                oppdaterDomFraInnhold(aktivtInnhold);
+                if (redigeringMelding) {
+                  redigeringMelding.textContent =
+                    result.message || "Lagret! Endringene er sendt til GitHub.";
+                }
+              })
+              .catch(function (err) {
+                if (redigeringMelding) {
+                  redigeringMelding.textContent =
+                    "Feil ved lagring: " + (err && err.message ? err.message : "Ukjent feil.");
+                }
+              })
+              .finally(function () {
+                lagreKnapp.disabled = false;
+              });
+          });
+        }
+
+        if (avbrytKnapp) {
+          avbrytKnapp.addEventListener("click", function () {
+            avsluttRedigeringsmodus(true);
+          });
+        }
+
+        if (loggutKnapp) {
+          loggutKnapp.addEventListener("click", function () {
+            fetch("/api/auth?action=logout", {
+              method: "POST",
+              credentials: "include"
+            }).finally(function () {
+              innloggetBruker = null;
+              avsluttRedigeringsmodus(true);
+            });
+          });
+        }
+
+        /* -----------------------------------------------------------------------
+           6. 3D-SCROLLOPPLEVELSE MED GSAP 3 + SCROLLTRIGGER (TYDELIG I BEGGE TEMA)
+           ----------------------------------------------------------------------- */
+        var redusertBevegelse =
+          window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function oppdaterNativeProgress() {
+          if (!fremdriftslinje) return;
+          var maksScroll = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = maksScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maksScroll)) : 0;
+          fremdriftslinje.style.transform = "scaleX(" + ratio + ")";
+        }
+
+        if (redusertBevegelse || !window.gsap || !window.ScrollTrigger) {
+          oppdaterNativeProgress();
+          window.addEventListener("scroll", oppdaterNativeProgress, { passive: true });
+          window.addEventListener("resize", oppdaterNativeProgress, { passive: true });
+          return;
+        }
+
+        var gsap = window.gsap;
+        var ScrollTrigger = window.ScrollTrigger;
+        gsap.registerPlugin(ScrollTrigger);
+
+        /* 6.1 Hero-entré: staggered fade-up ved sideinnlasting */
+        gsap.from(".hero-enter", {
+          y: 28,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.11,
+          ease: "power3.out",
+          clearProps: "opacity,transform"
+        });
+
+        /* 6.2 Fremdriftslinje øverst (scrubbed over hele siden) */
+        if (fremdriftslinje) {
+          gsap.fromTo(
+            fremdriftslinje,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: document.documentElement,
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 0.12
+              }
+            }
+          );
+        }
+
+        /* 6.3 Responsiv 3D-koreografi (tydelig i både lyst og mørkt tema, roligere på mobil) */
+        var mm = gsap.matchMedia();
+
+        mm.add(
+          {
+            erDesktop: "(min-width: 768px)",
+            erMobil: "(max-width: 767px)"
+          },
+          function (context) {
+            var erDesktop = context.conditions.erDesktop;
+
+            /* Parallaksdybde mellom overskrift og hovedbilde */
+            gsap.to("#hero-tekstlag", {
+              y: erDesktop ? -64 : -22,
+              ease: "none",
+              scrollTrigger: {
+                trigger: "#hero-seksjon",
+                start: "top top",
+                end: "bottom top",
+                scrub: 0.5
+              }
+            });
+
+            /* Hero-bilde i 3D: tydelig tilt (rotateX) som reiser seg og legger seg flatt */
+            var bildeTidslinje = gsap.timeline({
+              scrollTrigger: {
+                trigger: "#hero-bilde-scene",
+                start: "top 95%",
+                end: "bottom 12%",
+                scrub: 0.6
+              }
+            });
+
+            bildeTidslinje
+              .fromTo(
+                "#hero-bilde-3d",
+                {
+                  rotateX: erDesktop ? 24 : 10,
+                  scale: erDesktop ? 0.87 : 0.94,
+                  y: erDesktop ? 48 : 18
+                },
+                {
+                  rotateX: 0,
+                  scale: erDesktop ? 1.02 : 1,
+                  y: 0,
+                  ease: "none",
+                  duration: 0.55
+                }
+              )
+              .to("#hero-bilde-3d", {
+                rotateX: erDesktop ? -9 : -3,
+                scale: erDesktop ? 0.95 : 0.98,
+                y: erDesktop ? -22 : -8,
+                ease: "none",
+                duration: 0.45
+              });
+
+            /* Sitat-seksjon: stiger frem og toner inn i takt med scroll */
+            gsap.fromTo(
+              "#sitat-beholder",
+              {
+                opacity: 0.1,
+                y: erDesktop ? 64 : 30,
+                scale: erDesktop ? 0.96 : 0.99
+              },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: "#uttalelse",
+                  start: "top 88%",
+                  end: "center 56%",
+                  scrub: 0.55
+                }
+              }
+            );
+
+            /* Tjenestekort: tydelig vekslende 3D rotateY + løft ved scroll */
+            document.querySelectorAll("[data-card-3d]").forEach(function (kort3d, indeks) {
+              var retning = indeks % 2 === 0 ? 1 : -1;
+              var vinkelY = (erDesktop ? 20 : 8) * retning;
+
+              gsap.fromTo(
+                kort3d,
+                {
+                  opacity: 0.08,
+                  y: erDesktop ? 64 : 32,
+                  rotateY: vinkelY,
+                  rotateX: erDesktop ? 8 : 3
+                },
+                {
+                  opacity: 1,
+                  y: 0,
+                  rotateY: 0,
+                  rotateX: 0,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: kort3d,
+                    start: "top 93%",
+                    end: "top 58%",
+                    scrub: 0.55
+                  }
+                }
+              );
+            });
+
+            /* Kontaktseksjon: stiger og toner inn ved scroll */
+            gsap.fromTo(
+              "#kontakt-beholder",
+              {
+                opacity: 0.12,
+                y: erDesktop ? 54 : 26
+              },
+              {
+                opacity: 1,
+                y: 0,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: "#kontakt",
+                  start: "top 90%",
+                  end: "top 58%",
+                  scrub: 0.5
+                }
+              }
+            );
+          }
+        );
+
+        window.addEventListener("load", function () {
+          ScrollTrigger.refresh();
+        });
+      });
+    </script>
+  </body>
+</html>

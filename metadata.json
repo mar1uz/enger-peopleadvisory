@@ -1,0 +1,8 @@
+{
+  "name": "Enger PEOPLEADVISORY",
+  "description": "Strategisk HR- og virksomhetsrådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

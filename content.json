@@ -1,0 +1,61 @@
+{
+  "_veiledning": "Rediger kun teksten mellom anførselstegnene på høyre side. Ikke endre nøkkelnavnene på venstre side.",
+  "merkevare": {
+    "navnDel1": "Enger",
+    "navnDel2": "PEOPLEADVISORY",
+    "menyKompetanse": "Kompetanse",
+    "menyKontakt": "Ta kontakt"
+  },
+  "hero": {
+    "overtekst": "STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING",
+    "overskriftLinje1": "Menneskelig innsikt.",
+    "overskriftLinje2": "Strategisk kraft.",
+    "undertekst": "Rådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning.",
+    "knappTekst": "Ta kontakt for en samtale",
+    "bildeUrl": "/src/assets/images/hero_advisory_meeting_1796936125416.jpg",
+    "bildeAlt": "Fire personer rundt et rundt eikebord i et lyst, moderne kontor, der en kvinne leder samtalen med bærbar PC på bordet"
+  },
+  "sitat": {
+    "tekst": "Gode beslutninger starter med mennesker man forstår — og en strategi man tror på."
+  },
+  "tjenester": {
+    "overtekst": "VÅRE FAGOMRÅDER",
+    "overskrift": "Kompetanse som skaper verdi",
+    "kort": [
+      {
+        "nummer": "01",
+        "tittel": "Strategisk HR-rådgivning",
+        "beskrivelse": "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid."
+      },
+      {
+        "nummer": "02",
+        "tittel": "Organisasjonsutvikling",
+        "beskrivelse": "Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer og kultur som gjør det lettere å lykkes sammen."
+      },
+      {
+        "nummer": "03",
+        "tittel": "Lederstøtte",
+        "beskrivelse": "En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og beslutninger som krever både klokskap og mot."
+      },
+      {
+        "nummer": "04",
+        "tittel": "Arbeidsrett",
+        "beskrivelse": "Klare råd om arbeidsrettslige spørsmål, slik at du kan ta riktige beslutninger og unngå kostbare feil."
+      }
+    ]
+  },
+  "kontakt": {
+    "overtekst": "UFORPLIKTENDE SAMTALE",
+    "overskrift": "Ta kontakt",
+    "tekst": "Ønsker du en uforpliktende samtale om mennesker, ledelse eller veien videre for virksomheten? Ta gjerne kontakt på e-post eller telefon.",
+    "epostEtikett": "E-post",
+    "epostAdresse": "post@engerpeopleadvisory.no",
+    "epostPlassholderMerknad": "Plassholder – erstattes med faktisk e-postadresse",
+    "telefonEtikett": "Telefon",
+    "telefonNummer": "+47 00 00 00 00",
+    "telefonPlassholderMerknad": "Plassholder – erstattes med faktisk telefonnummer"
+  },
+  "bunntekst": {
+    "slagord": "Strategisk HR- og virksomhetsrådgivning"
+  }
+}
