@@ -746,7 +746,7 @@
         display: grid;
         grid-template-columns: 1fr;
         gap: clamp(1.15rem, 2.2vw, 1.5rem);
-        align-items: start;
+        align-items: stretch;
         perspective: 1200px;
       }
 
@@ -757,11 +757,17 @@
       }
 
       .service-card-3d {
+        display: flex;
+        height: 100%;
         transform-style: preserve-3d;
         will-change: transform, opacity;
       }
 
       .service-card {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
         background: var(--card-bg);
         border: 1px solid var(--border-hairline);
         border-radius: 10px;
@@ -784,19 +790,18 @@
 
       .service-heading {
         margin: 0;
+        flex: 0 0 auto;
         font-size: inherit;
         font-weight: inherit;
       }
 
       .service-trigger {
         width: 100%;
-        min-height: 132px;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 1.5rem;
-        padding: clamp(1.4rem, 2.5vw, 1.85rem);
+        display: grid;
+        grid-template-rows: 24px minmax(2.5em, auto);
+        align-content: start;
+        gap: 1.25rem;
+        padding: clamp(1.4rem, 2.5vw, 1.85rem) clamp(1.4rem, 2.5vw, 1.85rem) 1.35rem;
         background: transparent;
         border: 0;
         border-radius: 10px;
@@ -806,6 +811,7 @@
 
       .service-trigger-top {
         width: 100%;
+        height: 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -855,6 +861,8 @@
 
       .service-title {
         display: block;
+        align-self: start;
+        min-height: 2.5em;
         font-family: var(--font-serif);
         font-weight: 400;
         font-size: clamp(1.25rem, 1.85vw, 1.45rem);
@@ -864,6 +872,7 @@
       }
 
       .service-panel {
+        flex: 1 1 auto;
         display: grid;
         grid-template-rows: 0fr;
         opacity: 0;
@@ -879,15 +888,25 @@
 
       .service-panel-inner {
         overflow: hidden;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
       }
 
       .service-description {
+        flex: 1 1 auto;
         margin: 0;
         padding: 1.2rem clamp(1.4rem, 2.5vw, 1.85rem) clamp(1.5rem, 2.6vw, 1.9rem);
         border-top: 1px solid var(--border-subtle);
         font-size: 0.96875rem;
         line-height: 1.72;
         color: var(--text-secondary);
+      }
+
+      @media (min-width: 768px) {
+        .service-description {
+          min-height: 8.75rem;
+        }
       }
 
       /* =========================================================================
@@ -2805,34 +2824,76 @@
               }
             );
 
-            /* Tjenestekort: tydelig vekslende 3D rotateY + løft ved scroll */
-            document.querySelectorAll("[data-card-3d]").forEach(function (kort3d, indeks) {
-              var retning = indeks % 2 === 0 ? 1 : -1;
-              var vinkelY = (erDesktop ? 20 : 8) * retning;
+            /* Tjenestekort: tydelig vekslende 3D rotateY-entré som lander helt flatt og på linje */
+            var kortElementer = Array.prototype.slice.call(
+              document.querySelectorAll("[data-card-3d]")
+            );
 
-              gsap.fromTo(
-                kort3d,
-                {
-                  opacity: 0.08,
-                  y: erDesktop ? 64 : 32,
-                  rotateY: vinkelY,
-                  rotateX: erDesktop ? 8 : 3
-                },
-                {
-                  opacity: 1,
-                  y: 0,
-                  rotateY: 0,
-                  rotateX: 0,
-                  ease: "none",
+            if (erDesktop) {
+              for (var radStart = 0; radStart < kortElementer.length; radStart += 2) {
+                var radKort = kortElementer.slice(radStart, radStart + 2);
+                var radTrigger = radKort[0];
+                if (!radTrigger) continue;
+
+                var radTidslinje = gsap.timeline({
                   scrollTrigger: {
-                    trigger: kort3d,
-                    start: "top 93%",
-                    end: "top 58%",
-                    scrub: 0.55
+                    trigger: radTrigger,
+                    start: "top 90%",
+                    once: true
                   }
-                }
-              );
-            });
+                });
+
+                radKort.forEach(function (kort3d, posIRad) {
+                  var retning = posIRad % 2 === 0 ? 1 : -1;
+                  radTidslinje.fromTo(
+                    kort3d,
+                    {
+                      opacity: 0.08,
+                      y: 44,
+                      rotateY: 20 * retning,
+                      rotateX: 6
+                    },
+                    {
+                      opacity: 1,
+                      y: 0,
+                      rotateY: 0,
+                      rotateX: 0,
+                      duration: 0.85,
+                      ease: "power3.out",
+                      clearProps: "transform"
+                    },
+                    0
+                  );
+                });
+              }
+            } else {
+              kortElementer.forEach(function (kort3d, indeks) {
+                var retning = indeks % 2 === 0 ? 1 : -1;
+                gsap.fromTo(
+                  kort3d,
+                  {
+                    opacity: 0.08,
+                    y: 28,
+                    rotateY: 10 * retning,
+                    rotateX: 3
+                  },
+                  {
+                    opacity: 1,
+                    y: 0,
+                    rotateY: 0,
+                    rotateX: 0,
+                    duration: 0.72,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                      trigger: kort3d,
+                      start: "top 92%",
+                      once: true
+                    }
+                  }
+                );
+              });
+            }
 
             /* Kontaktseksjon: stiger og toner inn ved scroll */
             gsap.fromTo(
