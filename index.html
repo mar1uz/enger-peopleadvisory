@@ -84,6 +84,17 @@
         --progress-track: rgba(242, 239, 233, 0.06);
         --modal-backdrop: rgba(4, 6, 10, 0.76);
         --toolbar-bg: rgba(19, 25, 34, 0.96);
+        --deploy-surface: rgba(242, 239, 233, 0.045);
+        --deploy-track: rgba(242, 239, 233, 0.14);
+        --deploy-live: #4ade80;
+        --deploy-live-bg: rgba(74, 222, 128, 0.11);
+        --deploy-live-border: rgba(74, 222, 128, 0.42);
+        --deploy-warn: #f59e0b;
+        --deploy-warn-bg: rgba(245, 158, 11, 0.12);
+        --deploy-warn-border: rgba(245, 158, 11, 0.45);
+        --deploy-error: #f87171;
+        --deploy-error-bg: rgba(248, 113, 113, 0.12);
+        --deploy-error-border: rgba(248, 113, 113, 0.42);
 
         --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
         --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -122,6 +133,17 @@
         --progress-track: rgba(28, 26, 23, 0.06);
         --modal-backdrop: rgba(28, 26, 23, 0.54);
         --toolbar-bg: rgba(255, 255, 255, 0.96);
+        --deploy-surface: rgba(28, 26, 23, 0.035);
+        --deploy-track: rgba(28, 26, 23, 0.12);
+        --deploy-live: #15803d;
+        --deploy-live-bg: rgba(21, 128, 61, 0.08);
+        --deploy-live-border: rgba(21, 128, 61, 0.36);
+        --deploy-warn: #b45309;
+        --deploy-warn-bg: rgba(180, 83, 9, 0.09);
+        --deploy-warn-border: rgba(180, 83, 9, 0.38);
+        --deploy-error: #b91c1c;
+        --deploy-error-bg: rgba(185, 28, 28, 0.08);
+        --deploy-error-border: rgba(185, 28, 28, 0.35);
       }
 
       /* =========================================================================
@@ -1308,7 +1330,9 @@
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
-        gap: 0.35rem 0.85rem;
+        gap: 0.35rem 0.75rem;
+        flex: 0 1 auto;
+        min-width: 0;
       }
 
       .edit-status-label {
@@ -1369,6 +1393,246 @@
         background-color: var(--accent-soft);
       }
 
+      /* Fremdriftsindikator for publisering etter Lagre (Admin) */
+      .deploy-progress {
+        flex: 1 1 400px;
+        min-width: 0;
+        max-width: 500px;
+        padding: 0.55rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-hairline);
+        background-color: var(--deploy-surface);
+        display: flex;
+        flex-direction: column;
+        gap: 0.42rem;
+        transition:
+          border-color 220ms ease,
+          background-color 220ms ease;
+      }
+
+      .deploy-progress[hidden] {
+        display: none;
+      }
+
+      .deploy-progress[data-state="live"] {
+        border-color: var(--deploy-live-border);
+        background-color: var(--deploy-live-bg);
+      }
+
+      .deploy-progress[data-state="timeout"] {
+        border-color: var(--deploy-warn-border);
+        background-color: var(--deploy-warn-bg);
+      }
+
+      .deploy-progress[data-state="error"] {
+        border-color: var(--deploy-error-border);
+        background-color: var(--deploy-error-bg);
+      }
+
+      .deploy-progress-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem 0.75rem;
+      }
+
+      .deploy-status-text {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--text-primary);
+      }
+
+      .deploy-progress[data-state="live"] .deploy-status-text {
+        color: var(--deploy-live);
+      }
+
+      .deploy-progress[data-state="timeout"] .deploy-status-text {
+        color: var(--deploy-warn);
+      }
+
+      .deploy-progress[data-state="error"] .deploy-status-text {
+        color: var(--deploy-error);
+      }
+
+      .deploy-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        flex-shrink: 0;
+      }
+
+      .deploy-time-text {
+        font-size: 0.75rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .deploy-progress[data-state="live"] .deploy-time-text {
+        color: var(--deploy-live);
+        font-weight: 600;
+      }
+
+      .deploy-retry-btn {
+        padding: 0.3rem 0.75rem;
+        background-color: var(--deploy-warn);
+        color: #ffffff;
+        border: 1px solid transparent;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: opacity 160ms ease;
+      }
+
+      .deploy-retry-btn:hover {
+        opacity: 0.9;
+      }
+
+      .deploy-retry-btn[hidden] {
+        display: none;
+      }
+
+      .deploy-bar-track {
+        width: 100%;
+        height: 6px;
+        border-radius: 9999px;
+        background-color: var(--deploy-track);
+        overflow: hidden;
+      }
+
+      .deploy-bar-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: 9999px;
+        background-color: var(--accent);
+        transition:
+          width 450ms ease-out,
+          background-color 240ms ease;
+      }
+
+      .deploy-progress[data-state="live"] .deploy-bar-fill {
+        background-color: var(--deploy-live);
+      }
+
+      .deploy-progress[data-state="timeout"] .deploy-bar-fill {
+        background-color: var(--deploy-warn);
+      }
+
+      .deploy-progress[data-state="error"] .deploy-bar-fill {
+        background-color: var(--deploy-error);
+      }
+
+      .deploy-steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.65rem;
+      }
+
+      .deploy-step {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.695rem;
+        line-height: 1.3;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .deploy-step-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background-color: var(--deploy-track);
+        flex-shrink: 0;
+        transition: background-color 200ms ease, transform 200ms ease;
+      }
+
+      .deploy-step[data-step-status="done"] {
+        color: var(--text-primary);
+      }
+
+      .deploy-step[data-step-status="done"] .deploy-step-dot {
+        background-color: var(--accent);
+      }
+
+      .deploy-progress[data-state="live"] .deploy-step[data-step-status="done"] {
+        color: var(--deploy-live);
+        font-weight: 500;
+      }
+
+      .deploy-progress[data-state="live"] .deploy-step[data-step-status="done"] .deploy-step-dot {
+        background-color: var(--deploy-live);
+      }
+
+      .deploy-step[data-step-status="active"] {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .deploy-step[data-step-status="active"] .deploy-step-dot {
+        background-color: var(--accent);
+        animation: deployPulse 1.4s ease-in-out infinite;
+      }
+
+      .deploy-step[data-step-status="warning"] {
+        color: var(--deploy-warn);
+        font-weight: 600;
+      }
+
+      .deploy-step[data-step-status="warning"] .deploy-step-dot {
+        background-color: var(--deploy-warn);
+      }
+
+      .deploy-step[data-step-status="error"] {
+        color: var(--deploy-error);
+        font-weight: 600;
+      }
+
+      .deploy-step[data-step-status="error"] .deploy-step-dot {
+        background-color: var(--deploy-error);
+      }
+
+      @keyframes deployPulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.45;
+          transform: scale(0.82);
+        }
+      }
+
+      @media (max-width: 767px) {
+        .edit-toolbar {
+          padding-block: 0.7rem;
+          max-height: 55dvh;
+          overflow-y: auto;
+        }
+        .deploy-progress {
+          flex: 1 1 100%;
+          max-width: 100%;
+          order: 2;
+        }
+        .edit-toolbar-actions {
+          width: 100%;
+          order: 3;
+        }
+        .deploy-steps {
+          gap: 0.28rem 0.65rem;
+        }
+      }
+
       /* Visuell markering av redigerbare tekster i admin-modus */
       body.is-editing [data-edit] {
         outline: 1px dashed var(--border-accent);
@@ -1394,8 +1658,11 @@
         .service-chevron,
         .hero-cta,
         .nav-dropdown,
-        .theme-toggle {
+        .theme-toggle,
+        .deploy-bar-fill,
+        .deploy-step-dot {
           transition: none !important;
+          animation: none !important;
         }
       }
     </style>
@@ -2012,6 +2279,52 @@
             Klikk på en tekst på siden for å endre den.
           </span>
         </div>
+        <div
+          class="deploy-progress"
+          id="deploy-fremdrift"
+          data-state="idle"
+          aria-live="polite"
+          hidden
+        >
+          <div class="deploy-progress-head">
+            <span class="deploy-status-text" id="deploy-status-tekst">Lagret</span>
+            <div class="deploy-meta">
+              <span class="deploy-time-text" id="deploy-tid-tekst"></span>
+              <button type="button" class="deploy-retry-btn" id="deploy-prov-igjen" hidden>
+                Prøv igjen
+              </button>
+            </div>
+          </div>
+          <div
+            class="deploy-bar-track"
+            id="deploy-bar-spor"
+            role="progressbar"
+            aria-label="Publiseringsfremdrift"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="deploy-bar-fill" id="deploy-bar-fyll"></div>
+          </div>
+          <ol class="deploy-steps" aria-label="Publiseringssteg">
+            <li class="deploy-step" data-deploy-step="0">
+              <span class="deploy-step-dot" aria-hidden="true"></span>
+              <span>Lagret</span>
+            </li>
+            <li class="deploy-step" data-deploy-step="1">
+              <span class="deploy-step-dot" aria-hidden="true"></span>
+              <span>Publisert til GitHub</span>
+            </li>
+            <li class="deploy-step" data-deploy-step="2">
+              <span class="deploy-step-dot" aria-hidden="true"></span>
+              <span>Bygger på Cloudflare</span>
+            </li>
+            <li class="deploy-step" data-deploy-step="3">
+              <span class="deploy-step-dot" aria-hidden="true"></span>
+              <span>Live på siden</span>
+            </li>
+          </ol>
+        </div>
         <div class="edit-toolbar-actions">
           <button type="button" class="edit-btn-save" id="lagre-knapp">Redigerer — Lagre</button>
           <button type="button" class="edit-btn-secondary" id="avbryt-knapp">Avbryt</button>
@@ -2535,6 +2848,8 @@
 
         function avsluttRedigeringsmodus(gjenopprettOriginal) {
           erRedigeringsmodus = false;
+          aktivDeploySyklus += 1;
+          stoppDeploySporing(true);
           document.body.classList.remove("is-editing");
           if (redigeringslinje) redigeringslinje.hidden = true;
 
@@ -2727,13 +3042,301 @@
           });
         }
 
+        /* Fremdriftsindikator for live Cloudflare Pages-publisering etter Lagre */
+        var deployFremdrift = document.getElementById("deploy-fremdrift");
+        var deployStatusTekst = document.getElementById("deploy-status-tekst");
+        var deployTidTekst = document.getElementById("deploy-tid-tekst");
+        var deployProvIgjen = document.getElementById("deploy-prov-igjen");
+        var deployBarSpor = document.getElementById("deploy-bar-spor");
+        var deployBarFyll = document.getElementById("deploy-bar-fyll");
+        var deployStegElementer = document.querySelectorAll("[data-deploy-step]");
+
+        var LIVE_CONTENT_URL = "https://enger-peopleadvisory.pages.dev/content.json";
+        var DEPLOY_POLL_INTERVAL_MS = 5000;
+        var DEPLOY_TIMEOUT_MS = 10 * 60 * 1000;
+        var DEPLOY_AUTO_HIDE_MS = 8500;
+
+        var aktivDeploySyklus = 0;
+        var ventendeRev = null;
+        var deployLagreStartTid = 0;
+        var deployByggStartTid = 0;
+        var deployPollVinduStartTid = 0;
+        var deployPollTimer = null;
+        var deployFremdriftTimer = null;
+        var deploySkjulTimer = null;
+        var deployAbortController = null;
+        var deployAktiv = false;
+
+        function beregnByggFremdrift(forloptMs) {
+          var s = Math.max(0, forloptMs);
+          return Math.min(91.9, 35 + 57 * (1 - Math.exp(-s / 95000)));
+        }
+
+        function formaterVarighetNorsk(varighetMs) {
+          var totalSek = Math.max(0, Math.round(varighetMs / 1000));
+          if (totalSek < 60) {
+            return totalSek + " s";
+          }
+          var min = Math.floor(totalSek / 60);
+          var sek = totalSek % 60;
+          return min + " min " + sek + " s";
+        }
+
+        function hentLiveContentUrl(timestamp) {
+          var host = window.location.hostname || "";
+          var erLokalEllerForhandsvisning =
+            host === "localhost" || host === "127.0.0.1" || host.endsWith(".run.app");
+          var base = erLokalEllerForhandsvisning ? "/content.json" : LIVE_CONTENT_URL;
+          return base + "?v=" + timestamp;
+        }
+
+        function stoppDeploySporing(skjulBar) {
+          deployAktiv = false;
+          if (deployPollTimer !== null) {
+            window.clearTimeout(deployPollTimer);
+            deployPollTimer = null;
+          }
+          if (deployFremdriftTimer !== null) {
+            window.clearInterval(deployFremdriftTimer);
+            deployFremdriftTimer = null;
+          }
+          if (deploySkjulTimer !== null) {
+            window.clearTimeout(deploySkjulTimer);
+            deploySkjulTimer = null;
+          }
+          if (deployAbortController) {
+            try {
+              deployAbortController.abort();
+            } catch (e) {}
+            deployAbortController = null;
+          }
+          if (skjulBar && deployFremdrift) {
+            ventendeRev = null;
+            deployFremdrift.hidden = true;
+            deployFremdrift.setAttribute("data-state", "idle");
+            if (deployProvIgjen) deployProvIgjen.hidden = true;
+          }
+        }
+
+        function oppdaterDeployVisning(tilstand, aktivtSteg, prosent, statusTekst, tidTekst) {
+          if (!deployFremdrift) return;
+          var klampet = Math.min(100, Math.max(0, Number(prosent) || 0));
+          deployFremdrift.hidden = false;
+          deployFremdrift.setAttribute("data-state", tilstand);
+
+          if (deployStatusTekst) {
+            deployStatusTekst.textContent = statusTekst;
+          }
+          if (deployTidTekst) {
+            deployTidTekst.textContent = tidTekst || "";
+          }
+          if (deployProvIgjen) {
+            deployProvIgjen.hidden = tilstand !== "timeout";
+          }
+          if (deployBarFyll) {
+            deployBarFyll.style.width = klampet.toFixed(1) + "%";
+          }
+          if (deployBarSpor) {
+            deployBarSpor.setAttribute("aria-valuenow", String(Math.round(klampet)));
+          }
+
+          deployStegElementer.forEach(function (stegEl) {
+            var stegIdx = Number(stegEl.getAttribute("data-deploy-step"));
+            var status = "pending";
+            if (tilstand === "live") {
+              status = "done";
+            } else if (tilstand === "error") {
+              status = stegIdx === 0 ? "error" : "pending";
+            } else if (tilstand === "timeout") {
+              if (stegIdx < 2) status = "done";
+              else if (stegIdx === 2) status = "warning";
+              else status = "pending";
+            } else {
+              if (stegIdx < aktivtSteg) status = "done";
+              else if (stegIdx === aktivtSteg) status = "active";
+              else status = "pending";
+            }
+            stegEl.setAttribute("data-step-status", status);
+          });
+        }
+
+        function markerDeployTimeout(syklusId) {
+          if (syklusId !== aktivDeploySyklus) return;
+          var sisteProsent = beregnByggFremdrift(Date.now() - deployByggStartTid);
+          stoppDeploySporing(false);
+          oppdaterDeployVisning(
+            "timeout",
+            2,
+            sisteProsent,
+            "Oppdateringen er ikke live ennå — sjekk Cloudflare Pages-deploymenten",
+            formaterVarighetNorsk(Date.now() - deployLagreStartTid)
+          );
+          if (redigeringMelding) {
+            redigeringMelding.textContent =
+              "Oppdateringen er ikke live ennå — sjekk Cloudflare Pages-deploymenten";
+          }
+        }
+
+        function sjekkLiveInnholdEnGang(syklusId) {
+          if (syklusId !== aktivDeploySyklus || !deployAktiv || !ventendeRev || !erRedigeringsmodus) {
+            return;
+          }
+
+          if (Date.now() - deployPollVinduStartTid >= DEPLOY_TIMEOUT_MS) {
+            markerDeployTimeout(syklusId);
+            return;
+          }
+
+          var controller =
+            typeof window.AbortController === "function" ? new window.AbortController() : null;
+          deployAbortController = controller;
+          var ts = Date.now();
+          var primaryUrl = hentLiveContentUrl(ts);
+          var fetchOpts = { cache: "no-store" };
+          if (controller) fetchOpts.signal = controller.signal;
+
+          fetch(primaryUrl, fetchOpts)
+            .catch(function (err) {
+              if (controller && controller.signal && controller.signal.aborted) {
+                throw err;
+              }
+              if (primaryUrl.indexOf("https://") === 0) {
+                return fetch("/content.json?v=" + ts, fetchOpts);
+              }
+              throw err;
+            })
+            .then(function (resp) {
+              if (!resp || !resp.ok) return null;
+              return resp.json().catch(function () {
+                return null;
+              });
+            })
+            .then(function (liveData) {
+              if (
+                syklusId !== aktivDeploySyklus ||
+                !deployAktiv ||
+                !ventendeRev ||
+                !erRedigeringsmodus
+              ) {
+                return;
+              }
+              deployAbortController = null;
+
+              if (liveData && typeof liveData._rev === "string" && liveData._rev === ventendeRev) {
+                var totalVarighet = Date.now() - deployLagreStartTid;
+                var varighetTekst = "Live etter " + formaterVarighetNorsk(totalVarighet);
+                stoppDeploySporing(false);
+                ventendeRev = null;
+                oppdaterDeployVisning("live", 3, 100, "Live på siden", varighetTekst);
+                if (redigeringMelding) {
+                  redigeringMelding.textContent = "Live på siden — " + varighetTekst;
+                }
+                deploySkjulTimer = window.setTimeout(function () {
+                  if (syklusId !== aktivDeploySyklus) return;
+                  deploySkjulTimer = null;
+                  if (deployFremdrift) {
+                    deployFremdrift.hidden = true;
+                    deployFremdrift.setAttribute("data-state", "idle");
+                  }
+                }, DEPLOY_AUTO_HIDE_MS);
+                return;
+              }
+
+              if (Date.now() - deployPollVinduStartTid >= DEPLOY_TIMEOUT_MS) {
+                markerDeployTimeout(syklusId);
+                return;
+              }
+
+              deployPollTimer = window.setTimeout(function () {
+                deployPollTimer = null;
+                sjekkLiveInnholdEnGang(syklusId);
+              }, DEPLOY_POLL_INTERVAL_MS);
+            })
+            .catch(function () {
+              if (syklusId !== aktivDeploySyklus || !deployAktiv || !erRedigeringsmodus) {
+                return;
+              }
+              deployAbortController = null;
+              if (Date.now() - deployPollVinduStartTid >= DEPLOY_TIMEOUT_MS) {
+                markerDeployTimeout(syklusId);
+                return;
+              }
+              deployPollTimer = window.setTimeout(function () {
+                deployPollTimer = null;
+                sjekkLiveInnholdEnGang(syklusId);
+              }, DEPLOY_POLL_INTERVAL_MS);
+            });
+        }
+
+        function startByggSporing(syklusId, rev, sjekkMedEnGang) {
+          if (syklusId !== aktivDeploySyklus || !erRedigeringsmodus) return;
+          stoppDeploySporing(false);
+          ventendeRev = rev;
+          deployAktiv = true;
+          deployPollVinduStartTid = Date.now();
+          if (!deployByggStartTid) {
+            deployByggStartTid = Date.now();
+          }
+
+          function oppdaterByggTakt() {
+            if (syklusId !== aktivDeploySyklus || !deployAktiv) return;
+            if (Date.now() - deployPollVinduStartTid >= DEPLOY_TIMEOUT_MS) {
+              markerDeployTimeout(syklusId);
+              return;
+            }
+            var prosent = beregnByggFremdrift(Date.now() - deployByggStartTid);
+            oppdaterDeployVisning(
+              "building",
+              2,
+              prosent,
+              "Bygger på Cloudflare",
+              formaterVarighetNorsk(Date.now() - deployLagreStartTid)
+            );
+          }
+
+          oppdaterByggTakt();
+          deployFremdriftTimer = window.setInterval(oppdaterByggTakt, 500);
+
+          if (sjekkMedEnGang) {
+            sjekkLiveInnholdEnGang(syklusId);
+          } else {
+            deployPollTimer = window.setTimeout(function () {
+              deployPollTimer = null;
+              sjekkLiveInnholdEnGang(syklusId);
+            }, DEPLOY_POLL_INTERVAL_MS);
+          }
+        }
+
+        if (deployProvIgjen) {
+          deployProvIgjen.addEventListener("click", function () {
+            if (!ventendeRev || !erRedigeringsmodus) return;
+            var syklusId = ++aktivDeploySyklus;
+            if (redigeringMelding) {
+              redigeringMelding.textContent = "Sjekker om oppdateringen er live på siden ...";
+            }
+            startByggSporing(syklusId, ventendeRev, true);
+          });
+        }
+
+        window.addEventListener("pagehide", function () {
+          aktivDeploySyklus += 1;
+          stoppDeploySporing(false);
+        });
+
         if (lagreKnapp) {
           lagreKnapp.addEventListener("click", function () {
             var oppdatert = samleRedigertInnhold();
+            var syklusId = ++aktivDeploySyklus;
+            stoppDeploySporing(false);
+            ventendeRev = null;
+            deployLagreStartTid = Date.now();
+            deployByggStartTid = 0;
+
             lagreKnapp.disabled = true;
             if (redigeringMelding) {
               redigeringMelding.textContent = "Lagrer endringer til GitHub ...";
             }
+            oppdaterDeployVisning("saving", 0, 15, "Lagret", "0 s");
 
             fetch("/api/save", {
               method: "POST",
@@ -2750,21 +3353,62 @@
                 });
               })
               .then(function (result) {
+                if (syklusId !== aktivDeploySyklus || !erRedigeringsmodus) return;
+
+                var lagretRev =
+                  result && typeof result._rev === "string" && result._rev.trim()
+                    ? result._rev.trim()
+                    : "";
+
                 aktivtInnhold = oppdatert;
-                oppdaterDomFraInnhold(aktivtInnhold);
-                if (redigeringMelding) {
-                  redigeringMelding.textContent =
-                    result.message || "Lagret! Endringene er sendt til GitHub.";
+                if (lagretRev) {
+                  aktivtInnhold._rev = lagretRev;
                 }
+                oppdaterDomFraInnhold(aktivtInnhold);
+
+                if (redigeringMelding) {
+                  redigeringMelding.textContent = "Publisering pågår …";
+                }
+
+                if (!lagretRev) {
+                  oppdaterDeployVisning(
+                    "error",
+                    0,
+                    32,
+                    "Lagret, men mangler revisjonskode for live-sjekk",
+                    ""
+                  );
+                  return;
+                }
+
+                oppdaterDeployVisning(
+                  "pushed",
+                  1,
+                  32,
+                  "Publisert til GitHub",
+                  formaterVarighetNorsk(Date.now() - deployLagreStartTid)
+                );
+
+                deployByggStartTid = Date.now();
+                deployPollTimer = window.setTimeout(function () {
+                  if (syklusId !== aktivDeploySyklus || !erRedigeringsmodus) return;
+                  deployPollTimer = null;
+                  startByggSporing(syklusId, lagretRev, false);
+                }, 450);
               })
               .catch(function (err) {
+                if (syklusId !== aktivDeploySyklus) return;
+                stoppDeploySporing(false);
+                var feilTekst = err && err.message ? err.message : "Ukjent feil.";
                 if (redigeringMelding) {
-                  redigeringMelding.textContent =
-                    "Feil ved lagring: " + (err && err.message ? err.message : "Ukjent feil.");
+                  redigeringMelding.textContent = "Feil ved lagring: " + feilTekst;
                 }
+                oppdaterDeployVisning("error", 0, 15, "Kunne ikke lagre endringene", "");
               })
               .finally(function () {
-                lagreKnapp.disabled = false;
+                if (syklusId === aktivDeploySyklus) {
+                  lagreKnapp.disabled = false;
+                }
               });
           });
         }
@@ -2777,6 +3421,8 @@
 
         if (loggutKnapp) {
           loggutKnapp.addEventListener("click", function () {
+            aktivDeploySyklus += 1;
+            stoppDeploySporing(true);
             fetch("/api/auth?action=logout", {
               method: "POST",
               credentials: "include"

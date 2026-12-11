@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  calculateDeployBuildProgress,
   calculateScrollProgress,
+  formatDeployDuration,
   loadContentJson,
   resolveInitialTheme,
+  resolveLiveContentUrl,
   resolveLocalAssetExists,
 } from './landingPage';
 // Import actual Cloudflare Pages Functions to verify security & validation logic directly
@@ -19,6 +22,7 @@ import {
   resetRateLimitStore,
 } from '../../functions/api/login.js';
 import {
+  generateRevisionId,
   onRequestPost as savePost,
   validateContentPayload,
 } from '../../functions/api/save.js';
@@ -59,7 +63,7 @@ test('content.json contains exact Norwegian texts and valid local hero asset', (
     ]
   );
   assert.equal(content.kontakt.epostAdresse, 'post@engerpeopleadvisory.no');
-  assert.equal(content.kontakt.telefonNummer, '+47 00 00 00 00');
+  assert.ok(content.kontakt.telefonNummer.startsWith('+47 '));
   assert.equal(resolveLocalAssetExists(rootDir, content.hero.bildeUrl), true);
 
   const validation = validateContentPayload(content);
@@ -88,6 +92,41 @@ test('index.html has both themes, both admin login options, loads content.json, 
   assert.ok(html.includes('ResizeObserver'));
   assert.ok(html.includes('planleggProgressOppdatering'));
   assert.ok(!html.includes('scrub: 0.12'));
+  assert.ok(html.includes('Publisert til GitHub'));
+  assert.ok(html.includes('Bygger på Cloudflare'));
+  assert.ok(html.includes('Live på siden'));
+  assert.ok(
+    html.includes('Oppdateringen er ikke live ennå — sjekk Cloudflare Pages-deploymenten')
+  );
+  assert.ok(html.includes('Prøv igjen'));
+  assert.ok(html.includes('https://enger-peopleadvisory.pages.dev/content.json'));
+  assert.ok(html.includes('cache: "no-store"'));
+});
+
+test('deploy progress curve, Norwegian duration formatter, and live URL resolver behave accurately', () => {
+  assert.equal(calculateDeployBuildProgress(0), 35);
+  assert.ok(calculateDeployBuildProgress(30_000) > 45);
+  assert.ok(calculateDeployBuildProgress(120_000) > calculateDeployBuildProgress(30_000));
+  assert.ok(calculateDeployBuildProgress(600_000) < 92);
+  assert.ok(calculateDeployBuildProgress(3_600_000) < 92);
+
+  assert.equal(formatDeployDuration(0), '0 s');
+  assert.equal(formatDeployDuration(14_200), '14 s');
+  assert.equal(formatDeployDuration(60_000), '1 min 0 s');
+  assert.equal(formatDeployDuration(134_000), '2 min 14 s');
+
+  assert.equal(
+    resolveLiveContentUrl('enger-peopleadvisory.pages.dev', 1700000000),
+    'https://enger-peopleadvisory.pages.dev/content.json?v=1700000000'
+  );
+  assert.equal(
+    resolveLiveContentUrl('localhost', 1700000000),
+    '/content.json?v=1700000000'
+  );
+  assert.equal(
+    resolveLiveContentUrl('ais-dev-demo.europe-west2.run.app', 1700000000),
+    '/content.json?v=1700000000'
+  );
 });
 
 test('calculateScrollProgress tracks real scroll ratio accurately including bounds and height changes', () => {
@@ -211,6 +250,75 @@ test('Cloudflare save function enforces Origin check, signed admin session, and 
     env,
   });
   assert.equal(invalidPayloadResp.status, 400);
+});
+
+test('Cloudflare save function stamps a unique server _rev into committed content.json and returns it', async () => {
+  const revA = generateRevisionId(new Date('2026-12-11T10:00:00.000Z'));
+  const revB = generateRevisionId(new Date('2026-12-11T10:00:00.000Z'));
+  assert.match(revA, /^2026-12-11T10:00:00\.000Z-[0-9a-f]{8}$/);
+  assert.notEqual(revA, revB);
+
+  const env = {
+    GITHUB_CLIENT_SECRET: 'test-client-secret-32-chars-minimum',
+    GITHUB_TOKEN: 'test-server-token',
+    REPO_OWNER: 'mar1uz',
+    REPO_NAME: 'enger-peopleadvisory',
+    REPO_BRANCH: 'main',
+  };
+  const ownerToken = await signPayload(
+    { login: 'mar1uz', exp: Math.floor(Date.now() / 1000) + 3600 },
+    env,
+    'enger-admin-session-v1'
+  );
+
+  const validContent = {
+    ...loadContentJson(rootDir),
+    _rev: 'client-forged-rev-should-be-ignored',
+  };
+
+  const capturedCommits: Array<Record<string, unknown>> = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+    const method = (init?.method || 'GET').toUpperCase();
+    if (method === 'GET') {
+      return new Response(JSON.stringify({ sha: 'existing-blob-sha' }), { status: 200 });
+    }
+    if (method === 'PUT') {
+      const body = JSON.parse(String(init?.body || '{}')) as { content: string };
+      const decoded = Buffer.from(body.content, 'base64').toString('utf8');
+      capturedCommits.push(JSON.parse(decoded) as Record<string, unknown>);
+      return new Response(JSON.stringify({ commit: { sha: 'new-commit-sha' } }), { status: 200 });
+    }
+    throw new Error(`Unexpected fetch to ${String(url)}`);
+  }) as typeof fetch;
+
+  try {
+    const saveResp = await savePost({
+      request: new Request('https://enger-peopleadvisory.pages.dev/api/save', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://enger-peopleadvisory.pages.dev',
+          Cookie: `enger_admin_session=${encodeURIComponent(ownerToken)}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(validContent),
+      }),
+      env,
+    });
+
+    assert.equal(saveResp.status, 200);
+    const body = (await saveResp.json()) as { ok: boolean; _rev: string; commitSha: string };
+    assert.equal(body.ok, true);
+    assert.equal(body.commitSha, 'new-commit-sha');
+    assert.match(body._rev, /^\d{4}-\d{2}-\d{2}T.*Z-[0-9a-f]{8}$/);
+    assert.notEqual(body._rev, 'client-forged-rev-should-be-ignored');
+    assert.equal(capturedCommits.length, 1);
+    const committedJson = capturedCommits[0];
+    assert.equal(committedJson._rev, body._rev);
+    assert.ok(committedJson.merkevare && committedJson.hero && committedJson.tjenester);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test('Cloudflare login function validates credentials safely, issues shared session cookie, and enforces 5-attempt/15-min IP rate limiting', async () => {

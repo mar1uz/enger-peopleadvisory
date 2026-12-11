@@ -179,6 +179,16 @@ function encodeUtf8Base64(text) {
   return btoa(binary);
 }
 
+export function generateRevisionId(now = new Date()) {
+  const bytes = new Uint8Array(4);
+  crypto.getRandomValues(bytes);
+  let hex = "";
+  for (let i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, "0");
+  }
+  return `${now.toISOString()}-${hex}`;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -250,8 +260,19 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 6. Commit updated content.json back to the repository
-    const formattedJson = `${JSON.stringify(validation.sanitized, null, 2)}\n`;
+    // 6. Stamp unique revision marker and commit updated content.json back to the repository
+    const rev = generateRevisionId();
+    const contentWithRev = {
+      _veiledning: validation.sanitized._veiledning,
+      _rev: rev,
+      merkevare: validation.sanitized.merkevare,
+      hero: validation.sanitized.hero,
+      sitat: validation.sanitized.sitat,
+      tjenester: validation.sanitized.tjenester,
+      kontakt: validation.sanitized.kontakt,
+      bunntekst: validation.sanitized.bunntekst,
+    };
+    const formattedJson = `${JSON.stringify(contentWithRev, null, 2)}\n`;
     const putPayload = {
       message: `Oppdater content.json via admin-redigering (${adminUser.login})`,
       content: encodeUtf8Base64(formattedJson),
@@ -277,6 +298,7 @@ export async function onRequestPost(context) {
     const commitResult = await putResp.json();
     return jsonResponse({
       ok: true,
+      _rev: rev,
       commitSha: commitResult?.commit?.sha || null,
       message:
         "Endringene er lagret i GitHub. Cloudflare Pages publiserer oppdateringen automatisk om kort tid.",

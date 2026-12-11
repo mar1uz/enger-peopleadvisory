@@ -91,3 +91,29 @@ export function calculateScrollProgress(
   return Math.min(1, Math.max(0, safeScrollTop / scrollableHeight));
 }
 
+export const LIVE_CONTENT_URL = 'https://enger-peopleadvisory.pages.dev/content.json';
+
+export function calculateDeployBuildProgress(elapsedMs: number): number {
+  const safeMs = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0;
+  return Math.min(91.9, 35 + 57 * (1 - Math.exp(-safeMs / 95000)));
+}
+
+export function formatDeployDuration(elapsedMs: number): string {
+  const safeMs = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0;
+  const totalSeconds = Math.round(safeMs / 1000);
+  if (totalSeconds < 60) {
+    return `${totalSeconds} s`;
+  }
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes} min ${seconds} s`;
+}
+
+export function resolveLiveContentUrl(hostname: string, timestamp: number): string {
+  const isLocalOrPreview =
+    hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.run.app');
+  const base = isLocalOrPreview ? '/content.json' : LIVE_CONTENT_URL;
+  return `${base}?v=${timestamp}`;
+}
+
+
