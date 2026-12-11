@@ -1,6 +1,6 @@
 {
   "_veiledning": "Rediger kun teksten mellom anførselstegnene på høyre side. Ikke endre nøkkelnavnene på venstre side.",
-  "_rev": "2026-12-11T19:57:41.456Z-29113f53",
+  "_rev": "2026-12-11T20:40:41.286Z-4f519adc",
   "merkevare": {
     "navnDel1": "Enger",
     "navnDel2": "PEOPLEADVISORY",
@@ -51,7 +51,7 @@
     "tekst": "Ønsker du en uforpliktende samtale? Ta gjerne kontakt på e-post eller telefon.",
     "epostEtikett": "E-post",
     "epostAdresse": "post@engeradvisory.no",
-    "epostPlassholderMerknad": "Plassholder – erstattes med faktisk e-postadresse",
+    "epostPlassholderMerknad": "",
     "telefonEtikett": "Telefon",
     "telefonNummer": "+47 000 000 00",
     "telefonPlassholderMerknad": "Plassholder – erstattes med faktisk telefonnummer"
