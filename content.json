@@ -25,7 +25,7 @@
       {
         "nummer": "01",
         "tittel": "HR-rådgivning",
-        "beskrivelse": "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid. Herunder: HR-rådgiving, personalsaker, utvikling av systematisk sykefraværsoppfølging, HR-prosesser."
+        "beskrivelse": "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid. HR-rådgiving, personalsaker, utvikling av systematisk sykefraværsoppfølging, HR-prosesser."
       },
       {
         "nummer": "02",
@@ -46,7 +46,7 @@
   },
   "kontakt": {
     "overtekst": "UFORPLIKTENDE SAMTALE",
-    "overskrift": "Test",
+    "overskrift": "Ta kontakt",
     "tekst": "Ønsker du en uforpliktende samtale? Ta gjerne kontakt på e-post eller telefon.",
     "epostEtikett": "E-post",
     "epostAdresse": "post@engeradvisory.no",
