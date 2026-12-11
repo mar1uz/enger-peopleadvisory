@@ -70,3 +70,24 @@ export function resolveLocalAssetExists(rootDir: string, assetUrl: string): bool
   const relative = assetUrl.replace(/^\//, '');
   return fs.existsSync(path.join(rootDir, relative));
 }
+
+export function calculateScrollProgress(
+  scrollTop: number,
+  scrollHeight: number,
+  viewportHeight: number
+): number {
+  const safeScrollTop = Number.isFinite(scrollTop) ? Math.max(0, scrollTop) : 0;
+  const scrollableHeight = Math.max(
+    0,
+    (Number.isFinite(scrollHeight) ? scrollHeight : 0) -
+      (Number.isFinite(viewportHeight) ? viewportHeight : 0)
+  );
+  if (scrollableHeight <= 0 || safeScrollTop <= 0) {
+    return 0;
+  }
+  if (scrollableHeight - safeScrollTop <= 0.5) {
+    return 1;
+  }
+  return Math.min(1, Math.max(0, safeScrollTop / scrollableHeight));
+}
+

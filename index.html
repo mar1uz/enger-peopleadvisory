@@ -134,7 +134,6 @@
       }
 
       html {
-        scroll-behavior: smooth;
         background-color: var(--bg);
         -webkit-text-size-adjust: 100%;
       }
@@ -754,6 +753,10 @@
         .services-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+      }
+
+      .service-card-slot {
+        width: 100%;
       }
 
       .service-card-3d {
@@ -1581,7 +1584,8 @@
 
           <div class="services-grid">
             <!-- Kort 1 -->
-            <div class="service-card-3d" data-card-3d="0">
+            <div class="service-card-slot">
+              <div class="service-card-3d" data-card-3d="0">
               <article class="service-card" data-service-index="0">
                 <h3 class="service-heading">
                   <button
@@ -1642,10 +1646,12 @@
                   </div>
                 </div>
               </article>
+              </div>
             </div>
 
             <!-- Kort 2 -->
-            <div class="service-card-3d" data-card-3d="1">
+            <div class="service-card-slot">
+              <div class="service-card-3d" data-card-3d="1">
               <article class="service-card" data-service-index="1">
                 <h3 class="service-heading">
                   <button
@@ -1709,10 +1715,12 @@
                   </div>
                 </div>
               </article>
+              </div>
             </div>
 
             <!-- Kort 3 -->
-            <div class="service-card-3d" data-card-3d="2">
+            <div class="service-card-slot">
+              <div class="service-card-3d" data-card-3d="2">
               <article class="service-card" data-service-index="2">
                 <h3 class="service-heading">
                   <button
@@ -1772,10 +1780,12 @@
                   </div>
                 </div>
               </article>
+              </div>
             </div>
 
             <!-- Kort 4 -->
-            <div class="service-card-3d" data-card-3d="3">
+            <div class="service-card-slot">
+              <div class="service-card-3d" data-card-3d="3">
               <article class="service-card" data-service-index="3">
                 <h3 class="service-heading">
                   <button
@@ -1836,6 +1846,7 @@
                   </div>
                 </div>
               </article>
+              </div>
             </div>
           </div>
         </div>
@@ -2189,6 +2200,7 @@
         }
 
         lastInnholdFraJson().then(function () {
+          planleggProgressOppdatering();
           if (window.ScrollTrigger) {
             window.ScrollTrigger.refresh();
           }
@@ -2226,6 +2238,7 @@
               window.localStorage.setItem("enger_theme", nyttTema);
             } catch (e) {}
           }
+          planleggProgressOppdatering();
         }
 
         oppdaterTemaKnappTilstand(document.documentElement.getAttribute("data-theme") || "dark");
@@ -2238,19 +2251,92 @@
         }
 
         /* -----------------------------------------------------------------------
-           2. Sticky header-tilstand
+           2. Sticky header-tilstand og nøyaktig scroll-fremdriftslinje (rAF)
            ----------------------------------------------------------------------- */
         var toppfelt = document.getElementById("toppfelt");
         var fremdriftslinje = document.getElementById("scroll-progress");
+        var progressRafId = null;
+        var overgangSporingSlutt = 0;
+
+        function beregnScrollFremdrift() {
+          var docEl = document.documentElement;
+          var body = document.body;
+          var scrollTop = Math.max(
+            0,
+            window.scrollY ||
+              window.pageYOffset ||
+              docEl.scrollTop ||
+              (body ? body.scrollTop : 0) ||
+              0
+          );
+          var viewportHeight = window.innerHeight || docEl.clientHeight || 0;
+          var scrollHeight = docEl.scrollHeight || (body ? body.scrollHeight : 0) || 0;
+          var scrollableHeight = Math.max(0, scrollHeight - viewportHeight);
+          if (scrollableHeight <= 0 || scrollTop <= 0) return 0;
+          if (scrollableHeight - scrollTop <= 0.5) return 1;
+          return Math.min(1, Math.max(0, scrollTop / scrollableHeight));
+        }
+
+        function oppdaterScrollFremdrift() {
+          progressRafId = null;
+          if (fremdriftslinje) {
+            var ratio = beregnScrollFremdrift();
+            fremdriftslinje.style.transform = "scaleX(" + ratio + ")";
+          }
+          if (overgangSporingSlutt > performance.now()) {
+            progressRafId = window.requestAnimationFrame(oppdaterScrollFremdrift);
+          }
+        }
+
+        function planleggProgressOppdatering() {
+          if (progressRafId !== null) return;
+          progressRafId = window.requestAnimationFrame(oppdaterScrollFremdrift);
+        }
+
+        function sporHoydeOvergang(varighetMs) {
+          overgangSporingSlutt = Math.max(overgangSporingSlutt, performance.now() + varighetMs);
+          planleggProgressOppdatering();
+        }
 
         function oppdaterToppfelt() {
           var y = window.scrollY || window.pageYOffset || 0;
           if (toppfelt) {
             toppfelt.classList.toggle("is-scrolled", y > 16);
           }
+          planleggProgressOppdatering();
         }
+
         oppdaterToppfelt();
+        oppdaterScrollFremdrift();
         window.addEventListener("scroll", oppdaterToppfelt, { passive: true });
+        window.addEventListener("resize", planleggProgressOppdatering, { passive: true });
+        window.addEventListener("orientationchange", planleggProgressOppdatering, {
+          passive: true
+        });
+        window.addEventListener("load", planleggProgressOppdatering, { passive: true });
+
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", planleggProgressOppdatering, {
+            passive: true
+          });
+          window.visualViewport.addEventListener("scroll", planleggProgressOppdatering, {
+            passive: true
+          });
+        }
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(planleggProgressOppdatering);
+        }
+
+        if (typeof window.ResizeObserver === "function") {
+          var hoydeObserver = new window.ResizeObserver(function () {
+            planleggProgressOppdatering();
+          });
+          hoydeObserver.observe(document.documentElement);
+          if (document.body) {
+            hoydeObserver.observe(document.body);
+          }
+        }
 
         /* -----------------------------------------------------------------------
            3. Mobil nedtrekksmeny
@@ -2312,15 +2398,19 @@
 
           if (skalApne) {
             panel.hidden = false;
+            sporHoydeOvergang(380);
             window.requestAnimationFrame(function () {
               panel.classList.add("is-open");
+              planleggProgressOppdatering();
             });
           } else {
             panel.classList.remove("is-open");
+            sporHoydeOvergang(380);
             window.setTimeout(function () {
               if (knapp.getAttribute("aria-expanded") !== "true") {
                 panel.hidden = true;
               }
+              planleggProgressOppdatering();
               if (window.ScrollTrigger) {
                 window.ScrollTrigger.refresh();
               }
@@ -2329,6 +2419,7 @@
 
           if (skalApne && window.ScrollTrigger) {
             window.setTimeout(function () {
+              planleggProgressOppdatering();
               window.ScrollTrigger.refresh();
             }, 320);
           }
@@ -2702,17 +2793,20 @@
         var redusertBevegelse =
           window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        function oppdaterNativeProgress() {
-          if (!fremdriftslinje) return;
-          var maksScroll = document.documentElement.scrollHeight - window.innerHeight;
-          var ratio = maksScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maksScroll)) : 0;
-          fremdriftslinje.style.transform = "scaleX(" + ratio + ")";
-        }
+        /* Myk rulling ved klikk på ankerlenker (uten at CSS scroll-behavior forstyrrer ScrollTrigger.refresh) */
+        document.querySelectorAll('a[href^="#"]').forEach(function (lenke) {
+          lenke.addEventListener("click", function (event) {
+            if (erRedigeringsmodus) return;
+            var malId = lenke.getAttribute("href");
+            if (!malId || malId === "#") return;
+            var malEl = document.querySelector(malId);
+            if (!malEl) return;
+            event.preventDefault();
+            malEl.scrollIntoView({ behavior: redusertBevegelse ? "auto" : "smooth" });
+          });
+        });
 
         if (redusertBevegelse || !window.gsap || !window.ScrollTrigger) {
-          oppdaterNativeProgress();
-          window.addEventListener("scroll", oppdaterNativeProgress, { passive: true });
-          window.addEventListener("resize", oppdaterNativeProgress, { passive: true });
           return;
         }
 
@@ -2730,25 +2824,7 @@
           clearProps: "opacity,transform"
         });
 
-        /* 6.2 Fremdriftslinje øverst (scrubbed over hele siden) */
-        if (fremdriftslinje) {
-          gsap.fromTo(
-            fremdriftslinje,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: document.documentElement,
-                start: "top top",
-                end: "bottom bottom",
-                scrub: 0.12
-              }
-            }
-          );
-        }
-
-        /* 6.3 Responsiv 3D-koreografi (tydelig i både lyst og mørkt tema, roligere på mobil) */
+        /* 6.2 Responsiv 3D-koreografi (tydelig i både lyst og mørkt tema, roligere på mobil) */
         var mm = gsap.matchMedia();
 
         mm.add(
@@ -2827,74 +2903,98 @@
               }
             );
 
-            /* Tjenestekort: tydelig vekslende 3D rotateY-entré som lander helt flatt og på linje */
+            /* Tjenestekort: tydelig vekslende 3D rotateY-entré i BEGGE retninger (ned og opp) */
             var kortElementer = Array.prototype.slice.call(
               document.querySelectorAll("[data-card-3d]")
             );
 
-            if (erDesktop) {
-              for (var radStart = 0; radStart < kortElementer.length; radStart += 2) {
-                var radKort = kortElementer.slice(radStart, radStart + 2);
-                var radTrigger = radKort[0];
-                if (!radTrigger) continue;
+            function opprettKortTidslinje(malKort, startY, startRotY, startRotX, varighet) {
+              var tl = gsap.timeline({
+                paused: true,
+                onComplete: function () {
+                  gsap.set(malKort, { clearProps: "transform" });
+                }
+              });
 
-                var radTidslinje = gsap.timeline({
-                  scrollTrigger: {
-                    trigger: radTrigger,
-                    start: "top 90%",
-                    once: true
-                  }
-                });
-
-                radKort.forEach(function (kort3d, posIRad) {
-                  var retning = posIRad % 2 === 0 ? 1 : -1;
-                  radTidslinje.fromTo(
-                    kort3d,
-                    {
-                      opacity: 0.08,
-                      y: 44,
-                      rotateY: 20 * retning,
-                      rotateX: 6
-                    },
-                    {
-                      opacity: 1,
-                      y: 0,
-                      rotateY: 0,
-                      rotateX: 0,
-                      duration: 0.85,
-                      ease: "power3.out",
-                      clearProps: "transform"
-                    },
-                    0
-                  );
-                });
-              }
-            } else {
-              kortElementer.forEach(function (kort3d, indeks) {
-                var retning = indeks % 2 === 0 ? 1 : -1;
-                gsap.fromTo(
+              malKort.forEach(function (kort3d, pos) {
+                var kortIndeks = Number(kort3d.getAttribute("data-card-3d") || pos);
+                var retning = kortIndeks % 2 === 0 ? 1 : -1;
+                tl.fromTo(
                   kort3d,
                   {
                     opacity: 0.08,
-                    y: 28,
-                    rotateY: 10 * retning,
-                    rotateX: 3
+                    y: startY,
+                    rotateY: startRotY * retning,
+                    rotateX: startRotX
                   },
                   {
                     opacity: 1,
                     y: 0,
                     rotateY: 0,
                     rotateX: 0,
-                    duration: 0.72,
-                    ease: "power3.out",
-                    clearProps: "transform",
-                    scrollTrigger: {
-                      trigger: kort3d,
-                      start: "top 92%",
-                      once: true
-                    }
-                  }
+                    duration: varighet,
+                    ease: "power3.out"
+                  },
+                  0
                 );
+              });
+
+              return tl;
+            }
+
+            if (erDesktop) {
+              for (var radStart = 0; radStart < kortElementer.length; radStart += 2) {
+                (function (radKort) {
+                  var radTrigger =
+                    (radKort[0] && radKort[0].closest(".service-card-slot")) || radKort[0];
+                  if (!radTrigger) return;
+                  var radTl = opprettKortTidslinje(radKort, 44, 20, 6, 0.85);
+                  var radSt = ScrollTrigger.create({
+                    trigger: radTrigger,
+                    start: "top 92%",
+                    end: "top 6%",
+                    onEnter: function () {
+                      radTl.restart(true);
+                    },
+                    onEnterBack: function () {
+                      radTl.restart(true);
+                    },
+                    onLeave: function () {
+                      radTl.reverse();
+                    },
+                    onLeaveBack: function () {
+                      radTl.reverse();
+                    }
+                  });
+                  if (radSt.isActive) {
+                    radTl.restart(true);
+                  }
+                })(kortElementer.slice(radStart, radStart + 2));
+              }
+            } else {
+              kortElementer.forEach(function (kort3d) {
+                var kortTrigger = kort3d.closest(".service-card-slot") || kort3d;
+                var kortTl = opprettKortTidslinje([kort3d], 28, 10, 3, 0.72);
+                var kortSt = ScrollTrigger.create({
+                  trigger: kortTrigger,
+                  start: "top 92%",
+                  end: "top 6%",
+                  onEnter: function () {
+                    kortTl.restart(true);
+                  },
+                  onEnterBack: function () {
+                    kortTl.restart(true);
+                  },
+                  onLeave: function () {
+                    kortTl.reverse();
+                  },
+                  onLeaveBack: function () {
+                    kortTl.reverse();
+                  }
+                });
+                if (kortSt.isActive) {
+                  kortTl.restart(true);
+                }
               });
             }
 

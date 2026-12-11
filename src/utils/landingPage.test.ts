@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  calculateScrollProgress,
   loadContentJson,
   resolveInitialTheme,
   resolveLocalAssetExists,
@@ -84,6 +85,27 @@ test('index.html has both themes, both admin login options, loads content.json, 
   assert.ok(!html.includes('GITHUB_TOKEN'));
   assert.ok(!html.includes('ADMIN_PASSWORD'));
   assert.ok(!html.includes('ADMIN_USERNAME'));
+  assert.ok(html.includes('ResizeObserver'));
+  assert.ok(html.includes('planleggProgressOppdatering'));
+  assert.ok(!html.includes('scrub: 0.12'));
+});
+
+test('calculateScrollProgress tracks real scroll ratio accurately including bounds and height changes', () => {
+  assert.equal(calculateScrollProgress(0, 3000, 1000), 0);
+  assert.equal(calculateScrollProgress(-50, 3000, 1000), 0);
+  assert.equal(calculateScrollProgress(500, 3000, 1000), 0.25);
+  assert.equal(calculateScrollProgress(1000, 3000, 1000), 0.5);
+  assert.equal(calculateScrollProgress(2000, 3000, 1000), 1);
+  assert.equal(calculateScrollProgress(1999.6, 3000, 1000), 1);
+  assert.equal(calculateScrollProgress(2080, 3000, 1000), 1);
+  assert.equal(calculateScrollProgress(100, 900, 900), 0);
+  assert.equal(calculateScrollProgress(100, 700, 900), 0);
+
+  // When a service card expands and document height grows from 3000 to 3250 at same scrollTop
+  const beforeExpand = calculateScrollProgress(1000, 3000, 1000);
+  const afterExpand = calculateScrollProgress(1000, 3250, 1000);
+  assert.equal(beforeExpand, 0.5);
+  assert.ok(Math.abs(afterExpand - 1000 / 2250) < 1e-12);
 });
 
 test('Cloudflare auth function returns GitHub OAuth URL with HttpOnly CSRF nonce cookie and rejects bad Origin on logout', async () => {
