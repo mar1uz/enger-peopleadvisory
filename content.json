@@ -1,6 +1,6 @@
 {
   "_veiledning": "Rediger kun teksten mellom anførselstegnene på høyre side. Ikke endre nøkkelnavnene på venstre side.",
-  "_rev": "2026-12-11T20:41:26.093Z-64e43f8c",
+  "_rev": "2026-12-11T20:42:43.497Z-2777e574",
   "merkevare": {
     "navnDel1": "Enger",
     "navnDel2": "PEOPLEADVISORY",
@@ -54,7 +54,7 @@
     "epostPlassholderMerknad": "",
     "telefonEtikett": "Telefon",
     "telefonNummer": "+47 000 000 00",
-    "telefonPlassholderMerknad": "Plassholder – erstattes med faktisk telefonnummer"
+    "telefonPlassholderMerknad": ""
   },
   "bunntekst": {
     "slagord": "Strategisk HR- og virksomhetsrådgivning"
