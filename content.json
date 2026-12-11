@@ -10,7 +10,7 @@
     "overtekst": "STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING",
     "overskriftLinje1": "Menneskelig innsikt.",
     "overskriftLinje2": "Strategisk kraft.",
-    "undertekst": "Rådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning.",
+    "undertekst": "Enger People Advisory er en uavhengig rådgivningsvirksomhet som tilbyr strategisk og operativ bistand innen HR, ledelse, organisasjonsutvikling og kompetanseheving. Virksomheten kombinerer praktisk ledererfaring, HR-kompetanse og forretningsforståelse.",
     "knappTekst": "Ta kontakt for en samtale",
     "bildeUrl": "/src/assets/images/hero_advisory_meeting_1796936125416.jpg",
     "bildeAlt": "Fire personer rundt et rundt eikebord i et lyst, moderne kontor, der en kvinne leder samtalen med bærbar PC på bordet"
@@ -20,12 +20,12 @@
   },
   "tjenester": {
     "overtekst": "VÅRE FAGOMRÅDER",
-    "overskrift": "Kompetanse som skaper verdi",
+    "overskrift": "Kompetanse som skaper langvarig verdi for selskapet",
     "kort": [
       {
         "nummer": "01",
-        "tittel": "Strategisk HR-rådgivning",
-        "beskrivelse": "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid."
+        "tittel": "HR-rådgivning",
+        "beskrivelse": "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid. Herunder: HR-rådgiving, personalsaker, utvikling av systematisk sykefraværsoppfølging, HR-prosesser."
       },
       {
         "nummer": "02",
@@ -34,20 +34,20 @@
       },
       {
         "nummer": "03",
-        "tittel": "Lederstøtte",
-        "beskrivelse": "En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og beslutninger som krever både klokskap og mot."
+        "tittel": "Lederutvikling",
+        "beskrivelse": "En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og beslutninger som krever både erfaring og kunnskap, og en objektiv vurdering."
       },
       {
         "nummer": "04",
-        "tittel": "Arbeidsrett",
-        "beskrivelse": "Klare råd om arbeidsrettslige spørsmål, slik at du kan ta riktige beslutninger og unngå kostbare feil."
+        "tittel": "Kompetanseutvikling og virksomhetsstyring",
+        "beskrivelse": "Workshops, bedriftsintern opplæring og utvikling av policyer, retningslinjer og styringsprosesser, med særlig vekt på ansvarlig bruk av kunstig intelligens, sykefraværsoppfølging og arbeidsgiveransvar."
       }
     ]
   },
   "kontakt": {
     "overtekst": "UFORPLIKTENDE SAMTALE",
     "overskrift": "Ta kontakt",
-    "tekst": "Ønsker du en uforpliktende samtale om mennesker, ledelse eller veien videre for virksomheten? Ta gjerne kontakt på e-post eller telefon.",
+    "tekst": "Ønsker du en uforpliktende samtale? Ta gjerne kontakt på e-post eller telefon.",
     "epostEtikett": "E-post",
     "epostAdresse": "post@engerpeopleadvisory.no",
     "epostPlassholderMerknad": "Plassholder – erstattes med faktisk e-postadresse",
