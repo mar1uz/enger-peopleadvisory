@@ -8,15 +8,15 @@
   },
   "hero": {
     "overtekst": "STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING",
-    "overskriftLinje1": "Menneskelig innsikt.",
-    "overskriftLinje2": "Strategisk kraft.",
-    "undertekst": "Enger People Advisory er en uavhengig rådgivningsvirksomhet som tilbyr strategisk og operativ bistand innen HR, ledelse, organisasjonsutvikling og kompetanseheving. Virksomheten kombinerer praktisk ledererfaring, HR-kompetanse og forretningsforståelse.",
+    "overskriftLinje1": "Mennesker. Ledelse.",
+    "overskriftLinje2": "Forretning.",
+    "undertekst": "Strategisk og praksisnær rådgivning innen HR, ledelse, organisasjonsutvikling og kompetanseheving – for virksomheter som ønsker å utvikle seg og skape varige resultater.",
     "knappTekst": "Ta kontakt for en samtale",
     "bildeUrl": "/src/assets/images/hero_advisory_meeting_1796936125416.jpg",
     "bildeAlt": "Fire personer rundt et rundt eikebord i et lyst, moderne kontor, der en kvinne leder samtalen med bærbar PC på bordet"
   },
   "sitat": {
-    "tekst": "Gode beslutninger starter med mennesker man forstår — og en strategi man tror på."
+    "tekst": "Gode virksomheter bygges gjennom tydelig ledelse, kompetente mennesker og bevisste beslutninger."
   },
   "tjenester": {
     "overtekst": "VÅRE FAGOMRÅDER",
@@ -49,7 +49,7 @@
     "overskrift": "Ta kontakt",
     "tekst": "Ønsker du en uforpliktende samtale? Ta gjerne kontakt på e-post eller telefon.",
     "epostEtikett": "E-post",
-    "epostAdresse": "post@engerpeopleadvisory.no",
+    "epostAdresse": "post@engeradvisory.no",
     "epostPlassholderMerknad": "Plassholder – erstattes med faktisk e-postadresse",
     "telefonEtikett": "Telefon",
     "telefonNummer": "+47 48 44 47 14",
