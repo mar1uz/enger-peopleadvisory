@@ -90,7 +90,16 @@ export function validateContentPayload(input) {
     return { valid: false, error: "Tjenesteseksjonen må inneholde nøyaktig fire kort." };
   }
 
-  for (const kort of tjenester.kort) {
+  const defaultSlugs = [
+    "hr-radgivning",
+    "organisasjonsutvikling",
+    "lederutvikling",
+    "kompetanseutvikling-og-virksomhetsstyring",
+  ];
+
+  const sanitizedKort = [];
+  for (let i = 0; i < tjenester.kort.length; i++) {
+    const kort = tjenester.kort[i];
     if (
       !kort ||
       !isSafeString(kort.nummer, 10) ||
@@ -99,6 +108,70 @@ export function validateContentPayload(input) {
     ) {
       return { valid: false, error: "Ugyldig tjenestekort." };
     }
+
+    const rawSlug = typeof kort.slug === "string" && kort.slug.trim() ? kort.slug.trim() : defaultSlugs[i];
+    if (!/^[a-z0-9-]{2,80}$/.test(rawSlug)) {
+      return { valid: false, error: "Ugyldig nettadresse (slug) for tjenestekort." };
+    }
+
+    let sanitizedSide;
+    if (kort.side !== undefined) {
+      const side = kort.side;
+      if (
+        !side ||
+        typeof side !== "object" ||
+        !isSafeString(side.ingress, 800) ||
+        !Array.isArray(side.avsnitt) ||
+        side.avsnitt.length < 1 ||
+        side.avsnitt.length > 6 ||
+        !isSafeString(side.punkterTittel, 140) ||
+        !Array.isArray(side.punkter) ||
+        side.punkter.length < 1 ||
+        side.punkter.length > 10 ||
+        !isSafeString(side.kontaktOverskrift, 200) ||
+        !isSafeString(side.kontaktTekst, 500) ||
+        !isSafeString(side.kontaktKnappTekst, 100)
+      ) {
+        return { valid: false, error: "Ugyldig innhold for tjenesteunderside." };
+      }
+
+      const sanitizedAvsnitt = [];
+      for (const del of side.avsnitt) {
+        if (!del || !isSafeString(del.tittel, 160) || !isSafeString(del.tekst, 1200)) {
+          return { valid: false, error: "Ugyldig avsnitt på tjenesteunderside." };
+        }
+        sanitizedAvsnitt.push({
+          tittel: del.tittel.trim(),
+          tekst: del.tekst.trim(),
+        });
+      }
+
+      const sanitizedPunkter = [];
+      for (const punkt of side.punkter) {
+        if (!isSafeString(punkt, 240)) {
+          return { valid: false, error: "Ugyldig punkt i punktliste på tjenesteunderside." };
+        }
+        sanitizedPunkter.push(punkt.trim());
+      }
+
+      sanitizedSide = {
+        ingress: side.ingress.trim(),
+        avsnitt: sanitizedAvsnitt,
+        punkterTittel: side.punkterTittel.trim(),
+        punkter: sanitizedPunkter,
+        kontaktOverskrift: side.kontaktOverskrift.trim(),
+        kontaktTekst: side.kontaktTekst.trim(),
+        kontaktKnappTekst: side.kontaktKnappTekst.trim(),
+      };
+    }
+
+    sanitizedKort.push({
+      nummer: kort.nummer.trim(),
+      slug: rawSlug,
+      tittel: kort.tittel.trim(),
+      beskrivelse: kort.beskrivelse.trim(),
+      ...(sanitizedSide ? { side: sanitizedSide } : {}),
+    });
   }
 
   if (
@@ -146,11 +219,7 @@ export function validateContentPayload(input) {
       tjenester: {
         overtekst: tjenester.overtekst.trim(),
         overskrift: tjenester.overskrift.trim(),
-        kort: tjenester.kort.map((k) => ({
-          nummer: k.nummer.trim(),
-          tittel: k.tittel.trim(),
-          beskrivelse: k.beskrivelse.trim(),
-        })),
+        kort: sanitizedKort,
       },
       kontakt: {
         overtekst: kontakt.overtekst.trim(),

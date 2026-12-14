@@ -734,7 +734,7 @@
       }
 
       /* =========================================================================
-         TJENESTER / KOMPETANSE-SEKSJON (3D-KORT + TREKKSPILL)
+         TJENESTER / KOMPETANSE-SEKSJON (3D-KORT SOM ÅPNER UNDERSIDER)
          ========================================================================= */
       .services-section {
         padding-block: clamp(4rem, 8.5vw, 7.25rem);
@@ -767,7 +767,7 @@
         display: grid;
         grid-template-columns: 1fr;
         gap: clamp(1.15rem, 2.2vw, 1.5rem);
-        align-items: start;
+        align-items: stretch;
         perspective: 1200px;
       }
 
@@ -779,16 +779,21 @@
 
       .service-card-slot {
         width: 100%;
+        height: 100%;
+        display: flex;
       }
 
       .service-card-3d {
         width: 100%;
+        height: 100%;
+        display: flex;
         transform-style: preserve-3d;
         will-change: transform, opacity;
       }
 
       .service-card {
         width: 100%;
+        height: 100%;
         display: flex;
         flex-direction: column;
         background: var(--card-bg);
@@ -807,34 +812,27 @@
         box-shadow: var(--card-shadow-hover);
       }
 
-      .service-card.is-open {
-        border-color: var(--border-accent);
-      }
-
-      .service-heading {
-        margin: 0;
-        flex: 0 0 auto;
-        font-size: inherit;
-        font-weight: inherit;
-      }
-
-      .service-trigger {
+      .service-card-link {
         width: 100%;
-        display: grid;
-        grid-template-rows: 24px minmax(2.5em, auto);
-        align-content: start;
-        gap: 1.25rem;
-        padding: clamp(1.4rem, 2.5vw, 1.85rem) clamp(1.4rem, 2.5vw, 1.85rem) 1.35rem;
-        background: transparent;
-        border: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
         border-radius: 10px;
         text-align: left;
         cursor: pointer;
       }
 
-      .service-trigger:focus-visible {
+      .service-card-link:focus-visible {
         outline-offset: -3px;
         border-radius: 9px;
+      }
+
+      .service-card-head {
+        display: grid;
+        grid-template-rows: 24px minmax(2.5em, auto);
+        align-content: start;
+        gap: 1.2rem;
+        padding: clamp(1.45rem, 2.5vw, 1.85rem) clamp(1.45rem, 2.5vw, 1.85rem) 1.35rem;
       }
 
       .service-trigger-top {
@@ -868,26 +866,24 @@
         flex-shrink: 0;
       }
 
-      .service-chevron {
-        width: 19px;
-        height: 19px;
+      .service-card-arrow {
+        width: 18px;
+        height: 18px;
         color: var(--text-muted);
         flex-shrink: 0;
         transition:
-          transform 260ms var(--ease-out),
+          transform 220ms var(--ease-out),
           color 180ms ease;
       }
 
-      .service-card:hover .service-chevron,
-      .service-card.is-open .service-chevron {
+      .service-card:hover .service-card-arrow,
+      .service-card-link:focus-visible .service-card-arrow {
         color: var(--accent);
-      }
-
-      .service-trigger[aria-expanded="true"] .service-chevron {
-        transform: rotate(180deg);
+        transform: translateX(4px);
       }
 
       .service-title {
+        margin: 0;
         display: block;
         align-self: start;
         min-height: 2.5em;
@@ -899,42 +895,305 @@
         color: var(--text-primary);
       }
 
-      .service-panel {
+      .service-card-body {
         flex: 1 1 auto;
-        display: grid;
-        grid-template-rows: 0fr;
-        opacity: 0;
-        transition:
-          grid-template-rows 300ms var(--ease-out),
-          opacity 240ms ease;
-      }
-
-      .service-panel.is-open {
-        grid-template-rows: 1fr;
-        opacity: 1;
-      }
-
-      .service-panel-inner {
-        overflow: hidden;
-        min-height: 0;
         display: flex;
         flex-direction: column;
+        padding: 1.2rem clamp(1.45rem, 2.5vw, 1.85rem) clamp(1.45rem, 2.5vw, 1.85rem);
+        border-top: 1px solid var(--border-subtle);
       }
 
       .service-description {
-        flex: 1 1 auto;
         margin: 0;
-        padding: 1.2rem clamp(1.4rem, 2.5vw, 1.85rem) clamp(1.5rem, 2.6vw, 1.9rem);
-        border-top: 1px solid var(--border-subtle);
         font-size: 0.96875rem;
         line-height: 1.72;
         color: var(--text-secondary);
       }
 
-      @media (min-width: 768px) {
-        .service-description {
-          min-height: 8.75rem;
+      .service-card-more {
+        margin-top: auto;
+        padding-top: 1.35rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: var(--accent);
+      }
+
+      .service-card-more svg {
+        width: 15px;
+        height: 15px;
+        transition: transform 220ms var(--ease-out);
+      }
+
+      .service-card:hover .service-card-more svg,
+      .service-card-link:focus-visible .service-card-more svg {
+        transform: translateX(4px);
+      }
+
+      /* =========================================================================
+         UNDERSIDER FOR TJENESTER (REDAKSJONELL, LUFTIG LAYOUT I BEGGE TEMA)
+         ========================================================================= */
+      .service-page[hidden],
+      #forside-visning[hidden] {
+        display: none;
+      }
+
+      .service-page {
+        padding-block: clamp(2.25rem, 4.8vw, 3.75rem) clamp(4.5rem, 8.5vw, 7.25rem);
+      }
+
+      .service-page-nav {
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+      }
+
+      .service-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-height: 44px;
+        padding: 0.6rem 1.05rem 0.6rem 0.9rem;
+        background: transparent;
+        border: 1px solid var(--border-hairline);
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition:
+          border-color 180ms ease,
+          color 180ms ease,
+          background-color 180ms ease;
+      }
+
+      .service-back-btn:hover {
+        border-color: var(--border-accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .service-back-arrow {
+        width: 17px;
+        height: 17px;
+        color: var(--accent);
+        flex-shrink: 0;
+        transition: transform 200ms var(--ease-out);
+      }
+
+      .service-back-btn:hover .service-back-arrow {
+        transform: translateX(-4px);
+      }
+
+      .service-page-header {
+        padding-bottom: clamp(2.5rem, 5vw, 3.75rem);
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .service-page-eyebrow {
+        margin: 0 0 1.1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .service-page-num {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .service-page-sep {
+        opacity: 0.5;
+      }
+
+      .service-page-title {
+        margin: 0 0 1.4rem;
+        max-width: 18ch;
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(1.95rem, 4.8vw, 3.85rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        font-optical-sizing: auto;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+
+      .service-page-ingress {
+        margin: 0;
+        max-width: 62ch;
+        font-size: clamp(1.0625rem, 1.55vw, 1.25rem);
+        line-height: 1.72;
+        color: var(--text-secondary);
+      }
+
+      .service-page-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: clamp(2.5rem, 5vw, 5rem);
+        margin-top: clamp(2.5rem, 5vw, 4rem);
+        align-items: start;
+      }
+
+      @media (min-width: 900px) {
+        .service-page-layout {
+          grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.92fr);
         }
+      }
+
+      .service-page-sections {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(2rem, 3.8vw, 3rem);
+      }
+
+      .service-page-section {
+        padding-bottom: clamp(1.75rem, 3.2vw, 2.5rem);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .service-page-section:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+
+      .service-page-subheading {
+        margin: 0 0 0.85rem;
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(1.3rem, 2.05vw, 1.6rem);
+        line-height: 1.24;
+        letter-spacing: -0.015em;
+        color: var(--text-primary);
+      }
+
+      .service-page-paragraph {
+        margin: 0;
+        max-width: 62ch;
+        font-size: 1.0125rem;
+        line-height: 1.78;
+        color: var(--text-secondary);
+      }
+
+      .service-help-panel {
+        background: var(--card-bg);
+        border: 1px solid var(--border-hairline);
+        border-radius: 10px;
+        padding: clamp(1.6rem, 3vw, 2.35rem);
+      }
+
+      @media (min-width: 900px) {
+        .service-help-panel {
+          position: sticky;
+          top: 96px;
+        }
+      }
+
+      .service-help-title {
+        margin: 0 0 1.25rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-hairline);
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+      }
+
+      .service-help-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .service-help-item {
+        position: relative;
+        padding: 0.85rem 0 0.85rem 1.35rem;
+        border-bottom: 1px solid var(--border-subtle);
+        font-size: 0.96875rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      .service-help-item:first-child {
+        padding-top: 0.25rem;
+      }
+
+      .service-help-item:last-child {
+        padding-bottom: 0.15rem;
+        border-bottom: 0;
+      }
+
+      .service-help-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 1.42rem;
+        width: 8px;
+        height: 1.5px;
+        background: var(--accent);
+      }
+
+      .service-help-item:first-child::before {
+        top: 0.82rem;
+      }
+
+      .service-page-cta {
+        margin-top: clamp(3.5rem, 6.5vw, 5.5rem);
+        padding: clamp(1.85rem, 4vw, 3.1rem);
+        background: var(--card-bg);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+      }
+
+      @media (min-width: 820px) {
+        .service-page-cta {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 2.5rem;
+        }
+      }
+
+      .service-page-cta-copy {
+        max-width: 56ch;
+      }
+
+      .service-page-cta-title {
+        margin: 0 0 0.75rem;
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .service-page-cta-text {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.7;
+        color: var(--text-secondary);
+      }
+
+      .service-page-cta-action {
+        flex-shrink: 0;
       }
 
       /* =========================================================================
@@ -1654,8 +1913,10 @@
         body,
         .site-header,
         .service-card,
-        .service-panel,
-        .service-chevron,
+        .service-card-arrow,
+        .service-card-more svg,
+        .service-back-btn,
+        .service-back-arrow,
         .hero-cta,
         .nav-dropdown,
         .theme-toggle,
@@ -1767,32 +2028,563 @@
     </header>
 
     <main id="hovedinnhold">
-      <!-- =======================================================================
-           1. TOPPSEKSJON (HERO) + PARALLAKS + 3D-HOVEDBILDE
-           ======================================================================= -->
-      <section class="hero-section" id="hero-seksjon" aria-labelledby="hero-overskrift">
+      <div id="forside-visning">
+        <!-- =======================================================================
+             1. TOPPSEKSJON (HERO) + PARALLAKS + 3D-HOVEDBILDE
+             ======================================================================= -->
+        <section class="hero-section" id="hero-seksjon" aria-labelledby="hero-overskrift">
+          <div class="container">
+            <div class="hero-text-layer" id="hero-tekstlag">
+              <p class="hero-eyebrow hero-enter" data-edit="hero.overtekst">
+                STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING
+              </p>
+
+              <h1 class="hero-headline hero-enter" id="hero-overskrift">
+                <span class="hero-headline-line" data-edit="hero.overskriftLinje1">
+                  Mennesker. Ledelse.
+                </span>
+                <span class="hero-headline-line" data-edit="hero.overskriftLinje2">
+                  Forretning.
+                </span>
+              </h1>
+
+              <p class="hero-subtext hero-enter" data-edit="hero.undertekst">
+                Strategisk og praksisnær rådgivning innen HR, ledelse, organisasjonsutvikling og
+                kompetanseheving – for virksomheter som ønsker å utvikle seg og skape varige
+                resultater.
+              </p>
+
+              <div class="hero-actions hero-enter">
+                <a href="#kontakt" class="hero-cta" id="hero-cta-knapp">
+                  <span data-edit="hero.knappTekst">Ta kontakt for en samtale</span>
+                  <svg
+                    class="hero-cta-arrow"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-photo-scene" id="hero-bilde-scene">
+              <div class="hero-photo-3d" id="hero-bilde-3d">
+                <img
+                  id="hero-bilde"
+                  class="hero-photo"
+                  src="/src/assets/images/hero_advisory_meeting_1796936125416.jpg"
+                  alt="Fire personer rundt et rundt eikebord i et lyst, moderne kontor, der en kvinne leder samtalen med bærbar PC på bordet"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="hero-photo-fallback" aria-hidden="true">Enger PEOPLEADVISORY</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             2. SITAT / STATEMENT-SEKSJON
+             ======================================================================= -->
+        <section class="statement-section" id="uttalelse" aria-label="Sitat">
+          <div class="container">
+            <div class="statement-inner" id="sitat-beholder">
+              <div class="statement-rule" aria-hidden="true"></div>
+              <blockquote class="statement-quote" data-edit="sitat.tekst">
+                Gode virksomheter bygges gjennom tydelig ledelse, kompetente mennesker og bevisste
+                beslutninger.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             3. TJENESTER / KOMPETANSE (3D-ROTASJON + KLIKK TIL EGEN UNDERSIDE)
+             ======================================================================= -->
+        <section class="services-section" id="tjenester" aria-labelledby="tjenester-tittel">
+          <div class="container">
+            <p class="section-eyebrow" data-edit="tjenester.overtekst">VÅRE FAGOMRÅDER</p>
+            <h2 class="section-heading" id="tjenester-tittel" data-edit="tjenester.overskrift">
+              Kompetanse som skaper langvarig verdi for selskapet
+            </h2>
+
+            <div class="services-grid">
+              <!-- Kort 1 -->
+              <div class="service-card-slot">
+                <div class="service-card-3d" data-card-3d="0">
+                  <article class="service-card" data-service-index="0">
+                    <a
+                      href="#tjeneste/hr-radgivning"
+                      class="service-card-link"
+                      id="tjeneste-knapp-0"
+                      data-service-link="0"
+                    >
+                      <div class="service-card-head">
+                        <span class="service-trigger-top">
+                          <span class="service-meta">
+                            <span class="service-number" data-edit="tjenester.kort.0.nummer">01</span>
+                            <svg
+                              class="service-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <circle cx="12" cy="12" r="9.5" />
+                              <polygon points="15.7 8.3 13.8 13.8 8.3 15.7 10.2 10.2 15.7 8.3" />
+                            </svg>
+                          </span>
+                          <svg
+                            class="service-card-arrow"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                          </svg>
+                        </span>
+                        <h3 class="service-title" data-edit="tjenester.kort.0.tittel">
+                          HR-rådgivning
+                        </h3>
+                      </div>
+                      <div class="service-card-body">
+                        <p class="service-description" data-edit="tjenester.kort.0.beskrivelse">
+                          Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet
+                          støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser
+                          som varer over tid. HR-rådgiving, personalsaker, utvikling av systematisk
+                          sykefraværsoppfølging, HR-prosesser.
+                        </p>
+                        <span class="service-card-more">
+                          <span>Les mer</span>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                          </svg>
+                        </span>
+                      </div>
+                    </a>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Kort 2 -->
+              <div class="service-card-slot">
+                <div class="service-card-3d" data-card-3d="1">
+                  <article class="service-card" data-service-index="1">
+                    <a
+                      href="#tjeneste/organisasjonsutvikling"
+                      class="service-card-link"
+                      id="tjeneste-knapp-1"
+                      data-service-link="1"
+                    >
+                      <div class="service-card-head">
+                        <span class="service-trigger-top">
+                          <span class="service-meta">
+                            <span class="service-number" data-edit="tjenester.kort.1.nummer">02</span>
+                            <svg
+                              class="service-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <circle cx="12" cy="5.5" r="2.25" />
+                              <circle cx="6" cy="18" r="2.25" />
+                              <circle cx="18" cy="18" r="2.25" />
+                              <path d="M12 7.75v4.25" />
+                              <path d="M12 12H6v3.75" />
+                              <path d="M12 12h6v3.75" />
+                            </svg>
+                          </span>
+                          <svg
+                            class="service-card-arrow"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                          </svg>
+                        </span>
+                        <h3 class="service-title" data-edit="tjenester.kort.1.tittel">
+                          Organisasjonsutvikling
+                        </h3>
+                      </div>
+                      <div class="service-card-body">
+                        <p class="service-description" data-edit="tjenester.kort.1.beskrivelse">
+                          Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer
+                          og kultur som gjør det lettere å lykkes sammen.
+                        </p>
+                        <span class="service-card-more">
+                          <span>Les mer</span>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                          </svg>
+                        </span>
+                      </div>
+                    </a>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Kort 3 -->
+              <div class="service-card-slot">
+                <div class="service-card-3d" data-card-3d="2">
+                  <article class="service-card" data-service-index="2">
+                    <a
+                      href="#tjeneste/lederutvikling"
+                      class="service-card-link"
+                      id="tjeneste-knapp-2"
+                      data-service-link="2"
+                    >
+                      <div class="service-card-head">
+                        <span class="service-trigger-top">
+                          <span class="service-meta">
+                            <span class="service-number" data-edit="tjenester.kort.2.nummer">03</span>
+                            <svg
+                              class="service-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <circle cx="9" cy="8" r="3" />
+                              <path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+                              <circle cx="16.5" cy="9.25" r="2.25" />
+                              <path d="M16.5 14.5c2.2 0 4 1.5 4 4" />
+                            </svg>
+                          </span>
+                          <svg
+                            class="service-card-arrow"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                          </svg>
+                        </span>
+                        <h3 class="service-title" data-edit="tjenester.kort.2.tittel">
+                          Lederutvikling
+                        </h3>
+                      </div>
+                      <div class="service-card-body">
+                        <p class="service-description" data-edit="tjenester.kort.2.beskrivelse">
+                          En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og
+                          beslutninger som krever både erfaring og kunnskap, og en objektiv vurdering.
+                        </p>
+                        <span class="service-card-more">
+                          <span>Les mer</span>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                          </svg>
+                        </span>
+                      </div>
+                    </a>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Kort 4 -->
+              <div class="service-card-slot">
+                <div class="service-card-3d" data-card-3d="3">
+                  <article class="service-card" data-service-index="3">
+                    <a
+                      href="#tjeneste/kompetanseutvikling-og-virksomhetsstyring"
+                      class="service-card-link"
+                      id="tjeneste-knapp-3"
+                      data-service-link="3"
+                    >
+                      <div class="service-card-head">
+                        <span class="service-trigger-top">
+                          <span class="service-meta">
+                            <span class="service-number" data-edit="tjenester.kort.3.nummer">04</span>
+                            <svg
+                              class="service-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M12 4v16" />
+                              <path d="M8 20h8" />
+                              <path d="M5 8h14" />
+                              <path d="m6 8-2.5 5.5a3 3 0 0 0 5 0L6 8Z" />
+                              <path d="m18 8-2.5 5.5a3 3 0 0 0 5 0L18 8Z" />
+                            </svg>
+                          </span>
+                          <svg
+                            class="service-card-arrow"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                          </svg>
+                        </span>
+                        <h3 class="service-title" data-edit="tjenester.kort.3.tittel">
+                          Kompetanseutvikling og virksomhetsstyring
+                        </h3>
+                      </div>
+                      <div class="service-card-body">
+                        <p class="service-description" data-edit="tjenester.kort.3.beskrivelse">
+                          Workshops, bedriftsintern opplæring og utvikling av policyer, retningslinjer
+                          og styringsprosesser, med særlig vekt på ansvarlig bruk av kunstig
+                          intelligens, sykefraværsoppfølging og arbeidsgiveransvar.
+                        </p>
+                        <span class="service-card-more">
+                          <span>Les mer</span>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                          </svg>
+                        </span>
+                      </div>
+                    </a>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             4. KONTAKTSEKSJON
+             ======================================================================= -->
+        <section class="contact-section" id="kontakt" aria-labelledby="kontakt-tittel">
+          <div class="container">
+            <div class="contact-grid" id="kontakt-beholder">
+              <div>
+                <p class="section-eyebrow" data-edit="kontakt.overtekst">UFORPLIKTENDE SAMTALE</p>
+                <h2 class="section-heading" id="kontakt-tittel" data-edit="kontakt.overskrift">
+                  Ta kontakt
+                </h2>
+                <p class="contact-intro" data-edit="kontakt.tekst">
+                  Ønsker du en uforpliktende samtale? Ta gjerne kontakt på e-post eller telefon.
+                </p>
+              </div>
+
+              <div class="contact-details">
+                <div class="contact-item">
+                  <span class="contact-label" data-edit="kontakt.epostEtikett">E-post</span>
+                  <a
+                    href="mailto:post@engeradvisory.no"
+                    class="contact-value"
+                    id="kontakt-epost-lenke"
+                    data-edit="kontakt.epostAdresse"
+                  >
+                    post@engeradvisory.no
+                  </a>
+                  <p class="contact-placeholder-note" data-edit="kontakt.epostPlassholderMerknad">
+                    Plassholder – erstattes med faktisk e-postadresse
+                  </p>
+                </div>
+
+                <div class="contact-item">
+                  <span class="contact-label" data-edit="kontakt.telefonEtikett">Telefon</span>
+                  <a
+                    href="tel:+4700000000"
+                    class="contact-value"
+                    id="kontakt-telefon-lenke"
+                    data-edit="kontakt.telefonNummer"
+                  >
+                    +47 000 000 00
+                  </a>
+                  <p class="contact-placeholder-note" data-edit="kontakt.telefonPlassholderMerknad">
+                    Plassholder – erstattes med faktisk telefonnummer
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =========================================================================
+           UNDERSIDE 01: HR-RÅDGIVNING
+           ========================================================================= -->
+      <section
+        class="service-page"
+        id="tjeneste-side-0"
+        data-service-page="0"
+        aria-labelledby="tjeneste-side-tittel-0"
+        hidden
+      >
         <div class="container">
-          <div class="hero-text-layer" id="hero-tekstlag">
-            <p class="hero-eyebrow hero-enter" data-edit="hero.overtekst">
-              STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING
-            </p>
+          <div class="service-page-nav">
+            <button type="button" class="service-back-btn" data-back-to-services>
+              <svg
+                class="service-back-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5" />
+                <path d="m11 18-6-6 6-6" />
+              </svg>
+              <span>Tilbake</span>
+            </button>
+          </div>
 
-            <h1 class="hero-headline hero-enter" id="hero-overskrift">
-              <span class="hero-headline-line" data-edit="hero.overskriftLinje1">
-                Menneskelig innsikt.
-              </span>
-              <span class="hero-headline-line" data-edit="hero.overskriftLinje2">
-                Strategisk kraft.
-              </span>
+          <header class="service-page-header">
+            <p class="service-page-eyebrow">
+              <span class="service-page-num" data-sync="tjenester.kort.0.nummer">01</span>
+              <span class="service-page-sep" aria-hidden="true">·</span>
+              <span data-sync="tjenester.overtekst">VÅRE FAGOMRÅDER</span>
+            </p>
+            <h1
+              class="service-page-title"
+              id="tjeneste-side-tittel-0"
+              data-edit="tjenester.kort.0.tittel"
+            >
+              HR-rådgivning
             </h1>
+            <p class="service-page-ingress" data-edit="tjenester.kort.0.side.ingress"></p>
+          </header>
 
-            <p class="hero-subtext hero-enter" data-edit="hero.undertekst">
-              Rådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning.
-            </p>
+          <div class="service-page-layout">
+            <div class="service-page-sections">
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.0.side.avsnitt.0.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.0.side.avsnitt.0.tekst"
+                ></p>
+              </div>
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.0.side.avsnitt.1.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.0.side.avsnitt.1.tekst"
+                ></p>
+              </div>
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.0.side.avsnitt.2.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.0.side.avsnitt.2.tekst"
+                ></p>
+              </div>
+            </div>
 
-            <div class="hero-actions hero-enter">
-              <a href="#kontakt" class="hero-cta" id="hero-cta-knapp">
-                <span data-edit="hero.knappTekst">Ta kontakt for en samtale</span>
+            <aside class="service-help-panel" aria-labelledby="tjeneste-hjelp-tittel-0">
+              <h2
+                class="service-help-title"
+                id="tjeneste-hjelp-tittel-0"
+                data-edit="tjenester.kort.0.side.punkterTittel"
+              >
+                Dette kan vi hjelpe med
+              </h2>
+              <ul class="service-help-list">
+                <li class="service-help-item" data-edit="tjenester.kort.0.side.punkter.0"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.0.side.punkter.1"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.0.side.punkter.2"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.0.side.punkter.3"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.0.side.punkter.4"></li>
+              </ul>
+            </aside>
+          </div>
+
+          <div class="service-page-cta">
+            <div class="service-page-cta-copy">
+              <p class="section-eyebrow" data-sync="kontakt.overtekst">UFORPLIKTENDE SAMTALE</p>
+              <h2
+                class="service-page-cta-title"
+                data-edit="tjenester.kort.0.side.kontaktOverskrift"
+              ></h2>
+              <p
+                class="service-page-cta-text"
+                data-edit="tjenester.kort.0.side.kontaktTekst"
+              ></p>
+            </div>
+            <div class="service-page-cta-action">
+              <a href="#kontakt" class="hero-cta" data-go-contact>
+                <span data-edit="tjenester.kort.0.side.kontaktKnappTekst">
+                  Ta kontakt for en samtale
+                </span>
                 <svg
                   class="hero-cta-arrow"
                   viewBox="0 0 24 24"
@@ -1809,363 +2601,406 @@
               </a>
             </div>
           </div>
-
-          <div class="hero-photo-scene" id="hero-bilde-scene">
-            <div class="hero-photo-3d" id="hero-bilde-3d">
-              <img
-                id="hero-bilde"
-                class="hero-photo"
-                src="/src/assets/images/hero_advisory_meeting_1796936125416.jpg"
-                alt="Fire personer rundt et rundt eikebord i et lyst, moderne kontor, der en kvinne leder samtalen med bærbar PC på bordet"
-                referrerpolicy="no-referrer"
-              />
-              <div class="hero-photo-fallback" aria-hidden="true">Enger PEOPLEADVISORY</div>
-            </div>
-          </div>
         </div>
       </section>
 
-      <!-- =======================================================================
-           2. SITAT / STATEMENT-SEKSJON
-           ======================================================================= -->
-      <section class="statement-section" id="uttalelse" aria-label="Sitat">
+      <!-- =========================================================================
+           UNDERSIDE 02: ORGANISASJONSUTVIKLING
+           ========================================================================= -->
+      <section
+        class="service-page"
+        id="tjeneste-side-1"
+        data-service-page="1"
+        aria-labelledby="tjeneste-side-tittel-1"
+        hidden
+      >
         <div class="container">
-          <div class="statement-inner" id="sitat-beholder">
-            <div class="statement-rule" aria-hidden="true"></div>
-            <blockquote class="statement-quote" data-edit="sitat.tekst">
-              Gode beslutninger starter med mennesker man forstår — og en strategi man tror på.
-            </blockquote>
+          <div class="service-page-nav">
+            <button type="button" class="service-back-btn" data-back-to-services>
+              <svg
+                class="service-back-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5" />
+                <path d="m11 18-6-6 6-6" />
+              </svg>
+              <span>Tilbake</span>
+            </button>
           </div>
-        </div>
-      </section>
 
-      <!-- =======================================================================
-           3. TJENESTER / KOMPETANSE (3D-ROTASJON + TREKKSPILL)
-           ======================================================================= -->
-      <section class="services-section" id="tjenester" aria-labelledby="tjenester-tittel">
-        <div class="container">
-          <p class="section-eyebrow" data-edit="tjenester.overtekst">VÅRE FAGOMRÅDER</p>
-          <h2 class="section-heading" id="tjenester-tittel" data-edit="tjenester.overskrift">
-            Kompetanse som skaper verdi
-          </h2>
+          <header class="service-page-header">
+            <p class="service-page-eyebrow">
+              <span class="service-page-num" data-sync="tjenester.kort.1.nummer">02</span>
+              <span class="service-page-sep" aria-hidden="true">·</span>
+              <span data-sync="tjenester.overtekst">VÅRE FAGOMRÅDER</span>
+            </p>
+            <h1
+              class="service-page-title"
+              id="tjeneste-side-tittel-1"
+              data-edit="tjenester.kort.1.tittel"
+            >
+              Organisasjonsutvikling
+            </h1>
+            <p class="service-page-ingress" data-edit="tjenester.kort.1.side.ingress"></p>
+          </header>
 
-          <div class="services-grid">
-            <!-- Kort 1 -->
-            <div class="service-card-slot">
-              <div class="service-card-3d" data-card-3d="0">
-              <article class="service-card" data-service-index="0">
-                <h3 class="service-heading">
-                  <button
-                    type="button"
-                    class="service-trigger"
-                    id="tjeneste-knapp-0"
-                    aria-expanded="false"
-                    aria-controls="tjeneste-panel-0"
-                  >
-                    <span class="service-trigger-top">
-                      <span class="service-meta">
-                        <span class="service-number" data-edit="tjenester.kort.0.nummer">01</span>
-                        <svg
-                          class="service-icon"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.5"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
-                        >
-                          <circle cx="12" cy="12" r="9.5" />
-                          <polygon points="15.7 8.3 13.8 13.8 8.3 15.7 10.2 10.2 15.7 8.3" />
-                        </svg>
-                      </span>
-                      <svg
-                        class="service-chevron"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.6"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </span>
-                    <span class="service-title" data-edit="tjenester.kort.0.tittel">
-                      Strategisk HR-rådgivning
-                    </span>
-                  </button>
-                </h3>
-                <div
-                  class="service-panel"
-                  id="tjeneste-panel-0"
-                  role="region"
-                  aria-labelledby="tjeneste-knapp-0"
-                  hidden
-                >
-                  <div class="service-panel-inner">
-                    <p class="service-description" data-edit="tjenester.kort.0.beskrivelse">
-                      Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet
-                      støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser
-                      som varer over tid.
-                    </p>
-                  </div>
-                </div>
-              </article>
+          <div class="service-page-layout">
+            <div class="service-page-sections">
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.1.side.avsnitt.0.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.1.side.avsnitt.0.tekst"
+                ></p>
+              </div>
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.1.side.avsnitt.1.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.1.side.avsnitt.1.tekst"
+                ></p>
+              </div>
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.1.side.avsnitt.2.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.1.side.avsnitt.2.tekst"
+                ></p>
               </div>
             </div>
 
-            <!-- Kort 2 -->
-            <div class="service-card-slot">
-              <div class="service-card-3d" data-card-3d="1">
-              <article class="service-card" data-service-index="1">
-                <h3 class="service-heading">
-                  <button
-                    type="button"
-                    class="service-trigger"
-                    id="tjeneste-knapp-1"
-                    aria-expanded="false"
-                    aria-controls="tjeneste-panel-1"
-                  >
-                    <span class="service-trigger-top">
-                      <span class="service-meta">
-                        <span class="service-number" data-edit="tjenester.kort.1.nummer">02</span>
-                        <svg
-                          class="service-icon"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.5"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
-                        >
-                          <circle cx="12" cy="5.5" r="2.25" />
-                          <circle cx="6" cy="18" r="2.25" />
-                          <circle cx="18" cy="18" r="2.25" />
-                          <path d="M12 7.75v4.25" />
-                          <path d="M12 12H6v3.75" />
-                          <path d="M12 12h6v3.75" />
-                        </svg>
-                      </span>
-                      <svg
-                        class="service-chevron"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.6"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </span>
-                    <span class="service-title" data-edit="tjenester.kort.1.tittel">
-                      Organisasjonsutvikling
-                    </span>
-                  </button>
-                </h3>
-                <div
-                  class="service-panel"
-                  id="tjeneste-panel-1"
-                  role="region"
-                  aria-labelledby="tjeneste-knapp-1"
-                  hidden
-                >
-                  <div class="service-panel-inner">
-                    <p class="service-description" data-edit="tjenester.kort.1.beskrivelse">
-                      Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer
-                      og kultur som gjør det lettere å lykkes sammen.
-                    </p>
-                  </div>
-                </div>
-              </article>
-              </div>
-            </div>
-
-            <!-- Kort 3 -->
-            <div class="service-card-slot">
-              <div class="service-card-3d" data-card-3d="2">
-              <article class="service-card" data-service-index="2">
-                <h3 class="service-heading">
-                  <button
-                    type="button"
-                    class="service-trigger"
-                    id="tjeneste-knapp-2"
-                    aria-expanded="false"
-                    aria-controls="tjeneste-panel-2"
-                  >
-                    <span class="service-trigger-top">
-                      <span class="service-meta">
-                        <span class="service-number" data-edit="tjenester.kort.2.nummer">03</span>
-                        <svg
-                          class="service-icon"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.5"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
-                        >
-                          <circle cx="9" cy="8" r="3" />
-                          <path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
-                          <circle cx="16.5" cy="9.25" r="2.25" />
-                          <path d="M16.5 14.5c2.2 0 4 1.5 4 4" />
-                        </svg>
-                      </span>
-                      <svg
-                        class="service-chevron"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.6"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </span>
-                    <span class="service-title" data-edit="tjenester.kort.2.tittel">Lederstøtte</span>
-                  </button>
-                </h3>
-                <div
-                  class="service-panel"
-                  id="tjeneste-panel-2"
-                  role="region"
-                  aria-labelledby="tjeneste-knapp-2"
-                  hidden
-                >
-                  <div class="service-panel-inner">
-                    <p class="service-description" data-edit="tjenester.kort.2.beskrivelse">
-                      En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og
-                      beslutninger som krever både klokskap og mot.
-                    </p>
-                  </div>
-                </div>
-              </article>
-              </div>
-            </div>
-
-            <!-- Kort 4 -->
-            <div class="service-card-slot">
-              <div class="service-card-3d" data-card-3d="3">
-              <article class="service-card" data-service-index="3">
-                <h3 class="service-heading">
-                  <button
-                    type="button"
-                    class="service-trigger"
-                    id="tjeneste-knapp-3"
-                    aria-expanded="false"
-                    aria-controls="tjeneste-panel-3"
-                  >
-                    <span class="service-trigger-top">
-                      <span class="service-meta">
-                        <span class="service-number" data-edit="tjenester.kort.3.nummer">04</span>
-                        <svg
-                          class="service-icon"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.5"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M12 4v16" />
-                          <path d="M8 20h8" />
-                          <path d="M5 8h14" />
-                          <path d="m6 8-2.5 5.5a3 3 0 0 0 5 0L6 8Z" />
-                          <path d="m18 8-2.5 5.5a3 3 0 0 0 5 0L18 8Z" />
-                        </svg>
-                      </span>
-                      <svg
-                        class="service-chevron"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.6"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </span>
-                    <span class="service-title" data-edit="tjenester.kort.3.tittel">Arbeidsrett</span>
-                  </button>
-                </h3>
-                <div
-                  class="service-panel"
-                  id="tjeneste-panel-3"
-                  role="region"
-                  aria-labelledby="tjeneste-knapp-3"
-                  hidden
-                >
-                  <div class="service-panel-inner">
-                    <p class="service-description" data-edit="tjenester.kort.3.beskrivelse">
-                      Klare råd om arbeidsrettslige spørsmål, slik at du kan ta riktige beslutninger
-                      og unngå kostbare feil.
-                    </p>
-                  </div>
-                </div>
-              </article>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =======================================================================
-           4. KONTAKTSEKSJON
-           ======================================================================= -->
-      <section class="contact-section" id="kontakt" aria-labelledby="kontakt-tittel">
-        <div class="container">
-          <div class="contact-grid" id="kontakt-beholder">
-            <div>
-              <p class="section-eyebrow" data-edit="kontakt.overtekst">UFORPLIKTENDE SAMTALE</p>
-              <h2 class="section-heading" id="kontakt-tittel" data-edit="kontakt.overskrift">
-                Ta kontakt
+            <aside class="service-help-panel" aria-labelledby="tjeneste-hjelp-tittel-1">
+              <h2
+                class="service-help-title"
+                id="tjeneste-hjelp-tittel-1"
+                data-edit="tjenester.kort.1.side.punkterTittel"
+              >
+                Dette kan vi hjelpe med
               </h2>
-              <p class="contact-intro" data-edit="kontakt.tekst">
-                Ønsker du en uforpliktende samtale om mennesker, ledelse eller veien videre for
-                virksomheten? Ta gjerne kontakt på e-post eller telefon.
-              </p>
+              <ul class="service-help-list">
+                <li class="service-help-item" data-edit="tjenester.kort.1.side.punkter.0"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.1.side.punkter.1"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.1.side.punkter.2"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.1.side.punkter.3"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.1.side.punkter.4"></li>
+              </ul>
+            </aside>
+          </div>
+
+          <div class="service-page-cta">
+            <div class="service-page-cta-copy">
+              <p class="section-eyebrow" data-sync="kontakt.overtekst">UFORPLIKTENDE SAMTALE</p>
+              <h2
+                class="service-page-cta-title"
+                data-edit="tjenester.kort.1.side.kontaktOverskrift"
+              ></h2>
+              <p
+                class="service-page-cta-text"
+                data-edit="tjenester.kort.1.side.kontaktTekst"
+              ></p>
+            </div>
+            <div class="service-page-cta-action">
+              <a href="#kontakt" class="hero-cta" data-go-contact>
+                <span data-edit="tjenester.kort.1.side.kontaktKnappTekst">
+                  Ta kontakt for en samtale
+                </span>
+                <svg
+                  class="hero-cta-arrow"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================================
+           UNDERSIDE 03: LEDERUTVIKLING
+           ========================================================================= -->
+      <section
+        class="service-page"
+        id="tjeneste-side-2"
+        data-service-page="2"
+        aria-labelledby="tjeneste-side-tittel-2"
+        hidden
+      >
+        <div class="container">
+          <div class="service-page-nav">
+            <button type="button" class="service-back-btn" data-back-to-services>
+              <svg
+                class="service-back-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5" />
+                <path d="m11 18-6-6 6-6" />
+              </svg>
+              <span>Tilbake</span>
+            </button>
+          </div>
+
+          <header class="service-page-header">
+            <p class="service-page-eyebrow">
+              <span class="service-page-num" data-sync="tjenester.kort.2.nummer">03</span>
+              <span class="service-page-sep" aria-hidden="true">·</span>
+              <span data-sync="tjenester.overtekst">VÅRE FAGOMRÅDER</span>
+            </p>
+            <h1
+              class="service-page-title"
+              id="tjeneste-side-tittel-2"
+              data-edit="tjenester.kort.2.tittel"
+            >
+              Lederutvikling
+            </h1>
+            <p class="service-page-ingress" data-edit="tjenester.kort.2.side.ingress"></p>
+          </header>
+
+          <div class="service-page-layout">
+            <div class="service-page-sections">
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.2.side.avsnitt.0.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.2.side.avsnitt.0.tekst"
+                ></p>
+              </div>
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.2.side.avsnitt.1.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.2.side.avsnitt.1.tekst"
+                ></p>
+              </div>
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.2.side.avsnitt.2.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.2.side.avsnitt.2.tekst"
+                ></p>
+              </div>
             </div>
 
-            <div class="contact-details">
-              <div class="contact-item">
-                <span class="contact-label" data-edit="kontakt.epostEtikett">E-post</span>
-                <a
-                  href="mailto:post@engerpeopleadvisory.no"
-                  class="contact-value"
-                  id="kontakt-epost-lenke"
-                  data-edit="kontakt.epostAdresse"
-                >
-                  post@engerpeopleadvisory.no
-                </a>
-                <p class="contact-placeholder-note" data-edit="kontakt.epostPlassholderMerknad">
-                  Plassholder – erstattes med faktisk e-postadresse
-                </p>
-              </div>
+            <aside class="service-help-panel" aria-labelledby="tjeneste-hjelp-tittel-2">
+              <h2
+                class="service-help-title"
+                id="tjeneste-hjelp-tittel-2"
+                data-edit="tjenester.kort.2.side.punkterTittel"
+              >
+                Dette kan vi hjelpe med
+              </h2>
+              <ul class="service-help-list">
+                <li class="service-help-item" data-edit="tjenester.kort.2.side.punkter.0"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.2.side.punkter.1"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.2.side.punkter.2"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.2.side.punkter.3"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.2.side.punkter.4"></li>
+              </ul>
+            </aside>
+          </div>
 
-              <div class="contact-item">
-                <span class="contact-label" data-edit="kontakt.telefonEtikett">Telefon</span>
-                <a
-                  href="tel:+4700000000"
-                  class="contact-value"
-                  id="kontakt-telefon-lenke"
-                  data-edit="kontakt.telefonNummer"
+          <div class="service-page-cta">
+            <div class="service-page-cta-copy">
+              <p class="section-eyebrow" data-sync="kontakt.overtekst">UFORPLIKTENDE SAMTALE</p>
+              <h2
+                class="service-page-cta-title"
+                data-edit="tjenester.kort.2.side.kontaktOverskrift"
+              ></h2>
+              <p
+                class="service-page-cta-text"
+                data-edit="tjenester.kort.2.side.kontaktTekst"
+              ></p>
+            </div>
+            <div class="service-page-cta-action">
+              <a href="#kontakt" class="hero-cta" data-go-contact>
+                <span data-edit="tjenester.kort.2.side.kontaktKnappTekst">
+                  Ta kontakt for en samtale
+                </span>
+                <svg
+                  class="hero-cta-arrow"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
                 >
-                  +47 00 00 00 00
-                </a>
-                <p class="contact-placeholder-note" data-edit="kontakt.telefonPlassholderMerknad">
-                  Plassholder – erstattes med faktisk telefonnummer
-                </p>
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================================
+           UNDERSIDE 04: KOMPETANSEUTVIKLING OG VIRKSOMHETSSTYRING
+           ========================================================================= -->
+      <section
+        class="service-page"
+        id="tjeneste-side-3"
+        data-service-page="3"
+        aria-labelledby="tjeneste-side-tittel-3"
+        hidden
+      >
+        <div class="container">
+          <div class="service-page-nav">
+            <button type="button" class="service-back-btn" data-back-to-services>
+              <svg
+                class="service-back-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5" />
+                <path d="m11 18-6-6 6-6" />
+              </svg>
+              <span>Tilbake</span>
+            </button>
+          </div>
+
+          <header class="service-page-header">
+            <p class="service-page-eyebrow">
+              <span class="service-page-num" data-sync="tjenester.kort.3.nummer">04</span>
+              <span class="service-page-sep" aria-hidden="true">·</span>
+              <span data-sync="tjenester.overtekst">VÅRE FAGOMRÅDER</span>
+            </p>
+            <h1
+              class="service-page-title"
+              id="tjeneste-side-tittel-3"
+              data-edit="tjenester.kort.3.tittel"
+            >
+              Kompetanseutvikling og virksomhetsstyring
+            </h1>
+            <p class="service-page-ingress" data-edit="tjenester.kort.3.side.ingress"></p>
+          </header>
+
+          <div class="service-page-layout">
+            <div class="service-page-sections">
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.3.side.avsnitt.0.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.3.side.avsnitt.0.tekst"
+                ></p>
               </div>
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.3.side.avsnitt.1.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.3.side.avsnitt.1.tekst"
+                ></p>
+              </div>
+              <div class="service-page-section">
+                <h2
+                  class="service-page-subheading"
+                  data-edit="tjenester.kort.3.side.avsnitt.2.tittel"
+                ></h2>
+                <p
+                  class="service-page-paragraph"
+                  data-edit="tjenester.kort.3.side.avsnitt.2.tekst"
+                ></p>
+              </div>
+            </div>
+
+            <aside class="service-help-panel" aria-labelledby="tjeneste-hjelp-tittel-3">
+              <h2
+                class="service-help-title"
+                id="tjeneste-hjelp-tittel-3"
+                data-edit="tjenester.kort.3.side.punkterTittel"
+              >
+                Dette kan vi hjelpe med
+              </h2>
+              <ul class="service-help-list">
+                <li class="service-help-item" data-edit="tjenester.kort.3.side.punkter.0"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.3.side.punkter.1"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.3.side.punkter.2"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.3.side.punkter.3"></li>
+                <li class="service-help-item" data-edit="tjenester.kort.3.side.punkter.4"></li>
+              </ul>
+            </aside>
+          </div>
+
+          <div class="service-page-cta">
+            <div class="service-page-cta-copy">
+              <p class="section-eyebrow" data-sync="kontakt.overtekst">UFORPLIKTENDE SAMTALE</p>
+              <h2
+                class="service-page-cta-title"
+                data-edit="tjenester.kort.3.side.kontaktOverskrift"
+              ></h2>
+              <p
+                class="service-page-cta-text"
+                data-edit="tjenester.kort.3.side.kontaktTekst"
+              ></p>
+            </div>
+            <div class="service-page-cta-action">
+              <a href="#kontakt" class="hero-cta" data-go-contact>
+                <span data-edit="tjenester.kort.3.side.kontaktKnappTekst">
+                  Ta kontakt for en samtale
+                </span>
+                <svg
+                  class="hero-cta-arrow"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </a>
             </div>
           </div>
         </div>
@@ -2334,7 +3169,7 @@
     </div>
 
     <!-- =========================================================================
-         JAVASCRIPT – TEMA, CONTENT.JSON, 3D-SCROLL, TREKKSPILL OG ADMIN-MODUS
+         JAVASCRIPT – TEMA, CONTENT.JSON, 3D-SCROLL, UNDERSIDER OG ADMIN-MODUS
          ========================================================================= -->
     <script>
       window.addEventListener("DOMContentLoaded", function () {
@@ -2343,6 +3178,15 @@
         /* -----------------------------------------------------------------------
            0. Reserveinnhold hvis content.json mot formodning ikke kan lastes
            ----------------------------------------------------------------------- */
+        var STANDARD_SLUGS = [
+          "hr-radgivning",
+          "organisasjonsutvikling",
+          "lederutvikling",
+          "kompetanseutvikling-og-virksomhetsstyring"
+        ];
+        var STANDARD_SIDETITTEL =
+          "Enger PEOPLEADVISORY — Strategisk HR- og virksomhetsrådgivning";
+
         var FALLBACK_CONTENT = {
           merkevare: {
             navnDel1: "Enger",
@@ -2352,10 +3196,10 @@
           },
           hero: {
             overtekst: "STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING",
-            overskriftLinje1: "Menneskelig innsikt.",
-            overskriftLinje2: "Strategisk kraft.",
+            overskriftLinje1: "Mennesker. Ledelse.",
+            overskriftLinje2: "Forretning.",
             undertekst:
-              "Rådgivning i skjæringspunktet mellom mennesker, ledelse, organisasjon og forretning.",
+              "Strategisk og praksisnær rådgivning innen HR, ledelse, organisasjonsutvikling og kompetanseheving – for virksomheter som ønsker å utvikle seg og skape varige resultater.",
             knappTekst: "Ta kontakt for en samtale",
             bildeUrl: "/src/assets/images/hero_advisory_meeting_1796936125416.jpg",
             bildeAlt:
@@ -2363,35 +3207,171 @@
           },
           sitat: {
             tekst:
-              "Gode beslutninger starter med mennesker man forstår — og en strategi man tror på."
+              "Gode virksomheter bygges gjennom tydelig ledelse, kompetente mennesker og bevisste beslutninger."
           },
           tjenester: {
             overtekst: "VÅRE FAGOMRÅDER",
-            overskrift: "Kompetanse som skaper verdi",
+            overskrift: "Kompetanse som skaper langvarig verdi for selskapet",
             kort: [
               {
                 nummer: "01",
-                tittel: "Strategisk HR-rådgivning",
+                slug: "hr-radgivning",
+                tittel: "HR-rådgivning",
                 beskrivelse:
-                  "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid."
+                  "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid. HR-rådgiving, personalsaker, utvikling av systematisk sykefraværsoppfølging, HR-prosesser.",
+                side: {
+                  ingress:
+                    "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet blir en reell drivkraft for forretningens mål. Med både strategisk blikk og praktisk erfaring støtter vi dere i alt fra kompetanseplanlegging til krevende personalsaker og gode rutiner som fungerer i hverdagen.",
+                  avsnitt: [
+                    {
+                      tittel: "Kompetanseplanlegging og HR-strategi",
+                      tekst:
+                        "Vi hjelper virksomheten med å oversette forretningsstrategien til konkrete prioriteringer for bemanning, kompetanse og organisering. Sammen ser vi på hvilke roller og ferdigheter dere trenger fremover, slik at investeringer i mennesker gir tydelig effekt over tid."
+                    },
+                    {
+                      tittel: "Personalsaker og systematisk sykefraværsoppfølging",
+                      tekst:
+                        "Når krevende personalsaker eller langvarig sykefravær oppstår, bistår vi med trygg, ryddig og praksisnær rådgivning. Vi jobber tett med lederne gjennom hele prosessen — fra forberedelse og samtaler til dokumentasjon og gode oppfølgingsplaner."
+                    },
+                    {
+                      tittel: "Gode HR-prosesser som varer",
+                      tekst:
+                        "Målet er at dere sitter igjen med oversiktlige rutiner, tydelige roller og verktøy som ledere faktisk bruker. Resultatet er forutsigbarhet for både ansatte og ledelse, lavere risiko og et HR-arbeid som skaper verdi lenge etter at oppdraget er avsluttet."
+                    }
+                  ],
+                  punkterTittel: "Dette kan vi hjelpe med",
+                  punkter: [
+                    "HR-strategi og kompetanseplanlegging",
+                    "Personalsaker og vanskelige samtaler",
+                    "Systematisk sykefraværsoppfølging",
+                    "HR-prosesser og rutiner",
+                    "Støtte til ledelsen i HR-spørsmål"
+                  ],
+                  kontaktOverskrift: "Trenger dere en trygg sparringspartner innen HR?",
+                  kontaktTekst:
+                    "Ta gjerne kontakt for en uforpliktende samtale om utfordringene og mulighetene i din virksomhet.",
+                  kontaktKnappTekst: "Ta kontakt for en samtale"
+                }
               },
               {
                 nummer: "02",
+                slug: "organisasjonsutvikling",
                 tittel: "Organisasjonsutvikling",
                 beskrivelse:
-                  "Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer og kultur som gjør det lettere å lykkes sammen."
+                  "Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer og kultur som gjør det lettere å lykkes sammen.",
+                side: {
+                  ingress:
+                    "En velfungerende organisasjon krever samsvar mellom struktur, kultur og strategi. Vi kartlegger hvordan virksomheten faktisk fungerer i praksis, og hjelper dere med å bygge tydelige rammer og samarbeidsformer som gjør det lettere å lykkes sammen.",
+                  avsnitt: [
+                    {
+                      tittel: "Struktur, roller og tydelig ansvar",
+                      tekst:
+                        "Vi ser nærmere på dagens ansvarsfordeling, beslutningslinjer og arbeidsflyt for å avdekke flaskehalser og uklare grenseflater. Gjennom en strukturert gjennomgang legger vi grunnlaget for en organisering som støtter kjernevirksomheten."
+                    },
+                    {
+                      tittel: "Kultur og samarbeid i praksis",
+                      tekst:
+                        "Hos Enger PEOPLEADVISORY involverer vi ledere og nøkkelpersoner tidlig, slik at innsikten speiler hverdagen i selskapet. Vi jobber konkret med samhandling, tillit og kommunikasjon på tvers av avdelinger — tilpasset deres størrelse og modenhet."
+                    },
+                    {
+                      tittel: "Endring som fester seg",
+                      tekst:
+                        "Dere sitter igjen med en klarere struktur, omforente roller og en realistisk plan for gjennomføring. Når mennesker forstår hvorfor endringer skjer og hvordan de bidrar, skapes varige forbedringer i både effektivitet og arbeidsmiljø."
+                    }
+                  ],
+                  punkterTittel: "Dette kan vi hjelpe med",
+                  punkter: [
+                    "Kartlegging av organisasjon og arbeidsflyt",
+                    "Struktur, roller og ansvar",
+                    "Kultur- og samarbeidsutvikling",
+                    "Endringsledelse",
+                    "Prosessforbedring"
+                  ],
+                  kontaktOverskrift: "Står virksomheten foran vekst eller omstilling?",
+                  kontaktTekst:
+                    "Ta kontakt for en uforpliktende prat om hvordan vi kan styrke struktur, kultur og samarbeid hos dere.",
+                  kontaktKnappTekst: "Ta kontakt for en samtale"
+                }
               },
               {
                 nummer: "03",
-                tittel: "Lederstøtte",
+                slug: "lederutvikling",
+                tittel: "Lederutvikling",
                 beskrivelse:
-                  "En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og beslutninger som krever både klokskap og mot."
+                  "En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og beslutninger som krever både erfaring og kunnskap, og en objektiv vurdering.",
+                side: {
+                  ingress:
+                    "God ledelse merkes særlig når rammene endrer seg og beslutningene er krevende. Vi fungerer som en trygg, erfaren sparringspartner for enkeltledere og ledergrupper — med fokus på tydelighet, handlekraft og bærekraftig ledelse.",
+                  avsnitt: [
+                    {
+                      tittel: "Vanskelige samtaler og krevende situasjoner",
+                      tekst:
+                        "Alle ledere møter situasjoner der både relasjoner og resultater står på spill. Vi hjelper deg å forberede og gjennomføre krevende samtaler, håndtere konflikter ryddig og stå stødig i rollen når presset er stort."
+                    },
+                    {
+                      tittel: "Beslutninger og ledelse i endring",
+                      tekst:
+                        "Gjennom strukturert ledersparring og utviklingsløp jobber vi praksisnært med reelle problemstillinger fra din egen arbeidshverdag. Vi kobler refleksjon med konkrete grep som styrker både ledergruppen og den enkelte leder i endringsprosesser."
+                    },
+                    {
+                      tittel: "En objektiv vurdering utenfra",
+                      tekst:
+                        "Som en uavhengig rådgiver gir vi ærlige perspektiver uten intern agenda. Du sitter igjen med større trygghet i lederrollen, tydeligere prioriteringer og bedre beslutningsgrunnlag i saker som krever både klokskap og mot."
+                    }
+                  ],
+                  punkterTittel: "Dette kan vi hjelpe med",
+                  punkter: [
+                    "Ledersparring og coaching",
+                    "Vanskelige samtaler og konflikthåndtering",
+                    "Beslutningsstøtte",
+                    "Ledergrupper og teamutvikling",
+                    "Ny i lederrollen"
+                  ],
+                  kontaktOverskrift: "Ønsker du en erfaren sparringspartner i lederrollen?",
+                  kontaktTekst:
+                    "Ta kontakt for en uforpliktende samtale om individuell sparring eller utvikling av ledergruppen.",
+                  kontaktKnappTekst: "Ta kontakt for en samtale"
+                }
               },
               {
                 nummer: "04",
-                tittel: "Arbeidsrett",
+                slug: "kompetanseutvikling-og-virksomhetsstyring",
+                tittel: "Kompetanseutvikling og virksomhetsstyring",
                 beskrivelse:
-                  "Klare råd om arbeidsrettslige spørsmål, slik at du kan ta riktige beslutninger og unngå kostbare feil."
+                  "Workshops, bedriftsintern opplæring og utvikling av policyer, retningslinjer og styringsprosesser, med særlig vekt på ansvarlig bruk av kunstig intelligens, sykefraværsoppfølging og arbeidsgiveransvar.",
+                side: {
+                  ingress:
+                    "Kompetanse og gode styringsrammer henger tett sammen når virksomheten skal utvikle seg trygt. Vi leverer skreddersydde workshops og bedriftsintern opplæring, samtidig som vi bygger tydelige policyer, retningslinjer og prosesser tilpasset arbeidslivet i dag.",
+                  avsnitt: [
+                    {
+                      tittel: "Policyer, retningslinjer og styringsprosesser",
+                      tekst:
+                        "Vi hjelper virksomheten med å etablere og oppdatere styrende dokumenter som faktisk blir forstått og etterlevd. Gjennom praktiske workshops og målrettet opplæring sørger vi for at ledere og ansatte har felles forståelse av rammer og forventninger."
+                    },
+                    {
+                      tittel: "Ansvarlig bruk av kunstig intelligens",
+                      tekst:
+                        "Ny teknologi skaper store muligheter, men krever tydelige kjøreregler for personvern, etikk og kvalitet. Vi bistår med å utforme praktiske retningslinjer og kompetanseløft som gjør organisasjonen i stand til å ta i bruk kunstig intelligens på en trygg og ansvarlig måte."
+                    },
+                    {
+                      tittel: "Trygt arbeidsgiveransvar i hverdagen",
+                      tekst:
+                        "Virksomheten sitter igjen med oppdaterte retningslinjer, styrket kompetanse hos ledere og ansatte, og ryddige prosesser for blant annet sykefraværsoppfølging og intern styring. Det gir trygghet i arbeidsgiverrollen og et solid fundament for videre vekst."
+                    }
+                  ],
+                  punkterTittel: "Dette kan vi hjelpe med",
+                  punkter: [
+                    "Workshops og bedriftsintern opplæring",
+                    "Policyer og retningslinjer",
+                    "Ansvarlig bruk av KI i virksomheten",
+                    "Sykefraværsoppfølging",
+                    "Styringsprosesser og arbeidsgiveransvar"
+                  ],
+                  kontaktOverskrift: "Vil dere styrke kompetansen og styringsrammene?",
+                  kontaktTekst:
+                    "Ta gjerne kontakt for en uforpliktende samtale om workshops, policyer eller ansvarlig bruk av KI i virksomheten.",
+                  kontaktKnappTekst: "Ta kontakt for en samtale"
+                }
               }
             ]
           },
@@ -2399,12 +3379,12 @@
             overtekst: "UFORPLIKTENDE SAMTALE",
             overskrift: "Ta kontakt",
             tekst:
-              "Ønsker du en uforpliktende samtale om mennesker, ledelse eller veien videre for virksomheten? Ta gjerne kontakt på e-post eller telefon.",
+              "Ønsker du en uforpliktende samtale? Ta gjerne kontakt på e-post eller telefon.",
             epostEtikett: "E-post",
-            epostAdresse: "post@engerpeopleadvisory.no",
+            epostAdresse: "post@engeradvisory.no",
             epostPlassholderMerknad: "Plassholder – erstattes med faktisk e-postadresse",
             telefonEtikett: "Telefon",
-            telefonNummer: "+47 00 00 00 00",
+            telefonNummer: "+47 000 000 00",
             telefonPlassholderMerknad: "Plassholder – erstattes med faktisk telefonnummer"
           },
           bunntekst: {
@@ -2417,6 +3397,7 @@
         var innloggetBruker = null;
         var oauthPopup = null;
         var oauthPollTimer = null;
+        var aktivTjenesteIndeks = -1;
 
         /* Hjelpere for å lese og skrive nøstede stier i content.json */
         function hentSti(obj, sti) {
@@ -2435,7 +3416,9 @@
           var gjeldende = obj;
           for (var i = 0; i < deler.length - 1; i++) {
             var nokkel = /^\d+$/.test(deler[i]) ? Number(deler[i]) : deler[i];
-            if (gjeldende[nokkel] == null) gjeldende[nokkel] = {};
+            if (gjeldende[nokkel] == null) {
+              gjeldende[nokkel] = /^\d+$/.test(deler[i + 1]) ? [] : {};
+            }
             gjeldende = gjeldende[nokkel];
           }
           var siste = /^\d+$/.test(deler[deler.length - 1])
@@ -2455,6 +3438,18 @@
           }
         }
 
+        function hentTjenesteSlug(indeks) {
+          var kort =
+            aktivtInnhold &&
+            aktivtInnhold.tjenester &&
+            Array.isArray(aktivtInnhold.tjenester.kort) &&
+            aktivtInnhold.tjenester.kort[indeks];
+          if (kort && typeof kort.slug === "string" && kort.slug.trim()) {
+            return kort.slug.trim();
+          }
+          return STANDARD_SLUGS[indeks] || STANDARD_SLUGS[0];
+        }
+
         function oppdaterDomFraInnhold(data) {
           document.querySelectorAll("[data-edit]").forEach(function (el) {
             var sti = el.getAttribute("data-edit");
@@ -2469,6 +3464,13 @@
             var verdi = hentSti(data, sti);
             if (typeof verdi === "string") {
               el.textContent = verdi;
+            }
+          });
+
+          document.querySelectorAll("[data-service-link]").forEach(function (lenke) {
+            var idx = Number(lenke.getAttribute("data-service-link"));
+            if (!Number.isNaN(idx)) {
+              lenke.setAttribute("href", "#tjeneste/" + hentTjenesteSlug(idx));
             }
           });
 
@@ -2491,6 +3493,10 @@
           if (telefonLenke && data.kontakt && typeof data.kontakt.telefonNummer === "string") {
             telefonLenke.href = "tel:" + data.kontakt.telefonNummer.replace(/\s+/g, "");
           }
+
+          if (aktivTjenesteIndeks >= 0) {
+            oppdaterSideTittel(aktivTjenesteIndeks);
+          }
         }
 
         /* Last content.json fra serveren ved oppstart */
@@ -2502,6 +3508,16 @@
             })
             .then(function (jsonData) {
               if (jsonData && jsonData.hero && jsonData.tjenester) {
+                /* Fyll inn reserveverdier for side hvis eldre JSON mangler side-objekt */
+                if (Array.isArray(jsonData.tjenester.kort)) {
+                  jsonData.tjenester.kort.forEach(function (kort, idx) {
+                    var fallbackKort = FALLBACK_CONTENT.tjenester.kort[idx];
+                    if (fallbackKort) {
+                      if (!kort.slug) kort.slug = fallbackKort.slug;
+                      if (!kort.side) kort.side = JSON.parse(JSON.stringify(fallbackKort.side));
+                    }
+                  });
+                }
                 aktivtInnhold = jsonData;
                 oppdaterDomFraInnhold(aktivtInnhold);
               }
@@ -2512,9 +3528,13 @@
             });
         }
 
+        /* Populer undersider umiddelbart med reserveinnhold og oppdater så snart content.json laster */
+        oppdaterDomFraInnhold(aktivtInnhold);
+
         lastInnholdFraJson().then(function () {
+          handterHashRute(false);
           planleggProgressOppdatering();
-          if (window.ScrollTrigger) {
+          if (window.ScrollTrigger && aktivTjenesteIndeks < 0) {
             window.ScrollTrigger.refresh();
           }
         });
@@ -2698,56 +3718,193 @@
         }
 
         /* -----------------------------------------------------------------------
-           4. Klikkbare tjenestekort med trekkspill-animasjon
+           4. Navigasjon mellom forside og de fire tjeneste-undersidene
            ----------------------------------------------------------------------- */
-        function settKortTilstand(knapp, skalApne) {
-          var kort = knapp.closest(".service-card");
-          var panelId = knapp.getAttribute("aria-controls");
-          var panel = panelId ? document.getElementById(panelId) : null;
-          if (!kort || !panel) return;
+        var forsideVisning = document.getElementById("forside-visning");
+        var tjenesteSider = Array.prototype.slice.call(
+          document.querySelectorAll("[data-service-page]")
+        );
 
-          knapp.setAttribute("aria-expanded", String(skalApne));
-          kort.classList.toggle("is-open", skalApne);
-
-          if (skalApne) {
-            panel.hidden = false;
-            sporHoydeOvergang(380);
-            window.requestAnimationFrame(function () {
-              panel.classList.add("is-open");
-              planleggProgressOppdatering();
-            });
+        function oppdaterSideTittel(indeks) {
+          if (indeks >= 0) {
+            var kort =
+              aktivtInnhold &&
+              aktivtInnhold.tjenester &&
+              Array.isArray(aktivtInnhold.tjenester.kort) &&
+              aktivtInnhold.tjenester.kort[indeks];
+            var tittel = kort && typeof kort.tittel === "string" ? kort.tittel.trim() : "";
+            document.title = tittel ? tittel + " — Enger PEOPLEADVISORY" : STANDARD_SIDETITTEL;
           } else {
-            panel.classList.remove("is-open");
-            sporHoydeOvergang(380);
-            window.setTimeout(function () {
-              if (knapp.getAttribute("aria-expanded") !== "true") {
-                panel.hidden = true;
-              }
-              planleggProgressOppdatering();
-              if (window.ScrollTrigger) {
-                window.ScrollTrigger.refresh();
-              }
-            }, 310);
-          }
-
-          if (skalApne && window.ScrollTrigger) {
-            window.setTimeout(function () {
-              planleggProgressOppdatering();
-              window.ScrollTrigger.refresh();
-            }, 320);
+            document.title = STANDARD_SIDETITTEL;
           }
         }
 
-        document.querySelectorAll(".service-trigger").forEach(function (knapp) {
-          knapp.addEventListener("click", function (event) {
-            /* I redigeringsmodus skal klikk i teksten la deg skrive uten å lukke kortet */
-            if (erRedigeringsmodus && event.target.closest("[contenteditable='true']")) {
+        function finnTjenesteFraHash(hashTekst) {
+          var ren = String(hashTekst || "").trim();
+          if (ren.charAt(0) === "#") ren = ren.slice(1);
+          if (ren.indexOf("tjeneste/") !== 0) return -1;
+          var slug = ren.slice("tjeneste/".length).replace(/\/+$/, "").toLowerCase();
+          if (!slug) return -1;
+          for (var i = 0; i < tjenesteSider.length; i++) {
+            if (hentTjenesteSlug(i).toLowerCase() === slug) return i;
+            if (STANDARD_SLUGS[i] === slug) return i;
+          }
+          return -1;
+        }
+
+        function visTjenesteSide(indeks, oppdaterHash) {
+          if (indeks < 0 || indeks >= tjenesteSider.length) return;
+          aktivTjenesteIndeks = indeks;
+          settMenyApen(false);
+
+          if (forsideVisning) forsideVisning.hidden = true;
+          tjenesteSider.forEach(function (side, i) {
+            side.hidden = i !== indeks;
+          });
+
+          oppdaterSideTittel(indeks);
+
+          if (oppdaterHash) {
+            var nyHash = "#tjeneste/" + hentTjenesteSlug(indeks);
+            if (window.location.hash !== nyHash) {
+              try {
+                window.history.pushState(null, "", nyHash);
+              } catch (e) {
+                window.location.hash = nyHash;
+              }
+            }
+          }
+
+          window.scrollTo(0, 0);
+          oppdaterToppfelt();
+          planleggProgressOppdatering();
+
+          window.requestAnimationFrame(function () {
+            planleggProgressOppdatering();
+          });
+        }
+
+        function visForside(maalId, brukMykScroll, oppdaterHash) {
+          var varPaUnderside = aktivTjenesteIndeks >= 0;
+          aktivTjenesteIndeks = -1;
+          settMenyApen(false);
+
+          tjenesteSider.forEach(function (side) {
+            side.hidden = true;
+          });
+          if (forsideVisning) forsideVisning.hidden = false;
+
+          oppdaterSideTittel(-1);
+
+          if (oppdaterHash) {
+            var nyHash = maalId && maalId !== "topp" ? "#" + maalId : "";
+            var nyUrl = window.location.pathname + window.location.search + nyHash;
+            try {
+              window.history.pushState(null, "", nyUrl);
+            } catch (e) {
+              window.location.hash = nyHash;
+            }
+          }
+
+          var redusert =
+            window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          window.requestAnimationFrame(function () {
+            if (window.ScrollTrigger) {
+              window.ScrollTrigger.refresh();
+            }
+
+            if (maalId === "topp") {
+              window.scrollTo({
+                top: 0,
+                behavior: brukMykScroll && !redusert ? "smooth" : "auto"
+              });
+            } else if (maalId) {
+              var malEl = document.getElementById(maalId);
+              if (malEl) {
+                malEl.scrollIntoView({
+                  behavior: brukMykScroll && !redusert ? "smooth" : "auto"
+                });
+              }
+            } else if (varPaUnderside) {
+              window.scrollTo(0, 0);
+            }
+
+            window.requestAnimationFrame(function () {
+              if (window.ScrollTrigger) {
+                window.ScrollTrigger.refresh();
+              }
+              oppdaterToppfelt();
+              planleggProgressOppdatering();
+            });
+          });
+        }
+
+        function handterHashRute(brukMykScroll) {
+          var hash = window.location.hash || "";
+          var tjenesteIdx = finnTjenesteFraHash(hash);
+          if (tjenesteIdx >= 0) {
+            visTjenesteSide(tjenesteIdx, false);
+            return;
+          }
+          var renId = hash.charAt(0) === "#" ? hash.slice(1) : "";
+          if (renId && document.getElementById(renId)) {
+            visForside(renId, Boolean(brukMykScroll), false);
+          } else if (aktivTjenesteIndeks >= 0) {
+            visForside(null, false, false);
+          }
+        }
+
+        window.addEventListener("hashchange", function () {
+          handterHashRute(false);
+        });
+
+        window.addEventListener("popstate", function () {
+          handterHashRute(false);
+        });
+
+        /* Klikk på tjenestekort åpner den tilhørende undersiden */
+        document.querySelectorAll("[data-service-link]").forEach(function (kortLenke) {
+          kortLenke.addEventListener("click", function (event) {
+            /* I redigeringsmodus lar klikk direkte i teksten admin redigere kortteksten;
+               klikk på «Les mer» eller kortrammen åpner undersiden for redigering */
+            if (
+              erRedigeringsmodus &&
+              event.target.closest("[contenteditable='true']") &&
+              !event.target.closest(".service-card-more")
+            ) {
+              event.preventDefault();
               return;
             }
-            var skalApne = knapp.getAttribute("aria-expanded") !== "true";
-            settKortTilstand(knapp, skalApne);
+            event.preventDefault();
+            var indeks = Number(kortLenke.getAttribute("data-service-link"));
+            if (!Number.isNaN(indeks)) {
+              visTjenesteSide(indeks, true);
+            }
           });
         });
+
+        /* «← Tilbake»-knapp øverst på hver underside går tilbake til tjenesteseksjonen */
+        document.querySelectorAll("[data-back-to-services]").forEach(function (tilbakeKnapp) {
+          tilbakeKnapp.addEventListener("click", function () {
+            visForside("tjenester", false, true);
+          });
+        });
+
+        /* Avsluttende kontaktknapp på hver underside går til kontaktseksjonen på forsiden */
+        document.querySelectorAll("[data-go-contact]").forEach(function (kontaktKnapp) {
+          kontaktKnapp.addEventListener("click", function (event) {
+            if (erRedigeringsmodus && event.target.closest("[contenteditable='true']")) {
+              event.preventDefault();
+              return;
+            }
+            event.preventDefault();
+            visForside("kontakt", true, true);
+          });
+        });
+
+        /* Sjekk initial URL-hash ved sideinnlasting */
+        handterHashRute(false);
 
         /* -----------------------------------------------------------------------
            5. Admin-innlogging (GitHub OAuth) og direkte redigeringsmodus
@@ -2798,6 +3955,26 @@
           }
         }
 
+        function synkRedigeringsFelt(event) {
+          if (!erRedigeringsmodus) return;
+          var kilde = event.currentTarget;
+          var sti = kilde.getAttribute("data-edit");
+          if (!sti) return;
+          var verdi = kilde.textContent || "";
+
+          document.querySelectorAll("[data-edit]").forEach(function (el) {
+            if (el !== kilde && el.getAttribute("data-edit") === sti) {
+              el.textContent = verdi;
+            }
+          });
+
+          document.querySelectorAll("[data-sync]").forEach(function (el) {
+            if (el.getAttribute("data-sync") === sti) {
+              el.textContent = verdi;
+            }
+          });
+        }
+
         function rensLimInnTilRenTekst(event) {
           if (!erRedigeringsmodus) return;
           event.preventDefault();
@@ -2811,6 +3988,7 @@
               range.collapse(false);
             }
           }
+          synkRedigeringsFelt({ currentTarget: event.currentTarget });
         }
 
         function aktiverRedigeringsmodus(bruker) {
@@ -2826,21 +4004,20 @@
                 : "Redigerer";
           }
           if (redigeringMelding) {
-            redigeringMelding.textContent = "Klikk på en tekst på siden for å endre den.";
+            redigeringMelding.textContent =
+              "Klikk på en tekst for å endre den, eller «Les mer» for å redigere en underside.";
           }
-
-          /* Åpne alle fire tjenestekort slik at alle beskrivelser kan redigeres direkte */
-          document.querySelectorAll(".service-trigger").forEach(function (knapp) {
-            settKortTilstand(knapp, true);
-          });
 
           document.querySelectorAll("[data-edit]").forEach(function (el) {
             el.setAttribute("contenteditable", "true");
             el.addEventListener("paste", rensLimInnTilRenTekst);
+            el.addEventListener("input", synkRedigeringsFelt);
           });
 
           document
-            .querySelectorAll("a[href^='#'], #kontakt-epost-lenke, #kontakt-telefon-lenke")
+            .querySelectorAll(
+              "a[href^='#']:not([data-service-link]):not([data-go-contact]), #kontakt-epost-lenke, #kontakt-telefon-lenke"
+            )
             .forEach(function (lenke) {
               lenke.addEventListener("click", forhindreLenkeKlikkUnderRedigering);
             });
@@ -2856,10 +4033,13 @@
           document.querySelectorAll("[data-edit]").forEach(function (el) {
             el.removeAttribute("contenteditable");
             el.removeEventListener("paste", rensLimInnTilRenTekst);
+            el.removeEventListener("input", synkRedigeringsFelt);
           });
 
           document
-            .querySelectorAll("a[href^='#'], #kontakt-epost-lenke, #kontakt-telefon-lenke")
+            .querySelectorAll(
+              "a[href^='#']:not([data-service-link]):not([data-go-contact]), #kontakt-epost-lenke, #kontakt-telefon-lenke"
+            )
             .forEach(function (lenke) {
               lenke.removeEventListener("click", forhindreLenkeKlikkUnderRedigering);
             });
@@ -3439,18 +4619,26 @@
         var redusertBevegelse =
           window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        /* Myk rulling ved klikk på ankerlenker (uten at CSS scroll-behavior forstyrrer ScrollTrigger.refresh) */
-        document.querySelectorAll('a[href^="#"]').forEach(function (lenke) {
-          lenke.addEventListener("click", function (event) {
-            if (erRedigeringsmodus) return;
-            var malId = lenke.getAttribute("href");
-            if (!malId || malId === "#") return;
-            var malEl = document.querySelector(malId);
-            if (!malEl) return;
-            event.preventDefault();
-            malEl.scrollIntoView({ behavior: redusertBevegelse ? "auto" : "smooth" });
+        /* Myk rulling ved klikk på ankerlenker (også når man er på en underside) */
+        document
+          .querySelectorAll('a[href^="#"]:not([data-service-link]):not([data-go-contact])')
+          .forEach(function (lenke) {
+            lenke.addEventListener("click", function (event) {
+              if (erRedigeringsmodus) return;
+              var malHash = lenke.getAttribute("href");
+              if (!malHash || malHash === "#") return;
+              var malId = malHash.slice(1);
+              if (aktivTjenesteIndeks >= 0) {
+                event.preventDefault();
+                visForside(malId, true, true);
+                return;
+              }
+              var malEl = document.getElementById(malId);
+              if (!malEl) return;
+              event.preventDefault();
+              malEl.scrollIntoView({ behavior: redusertBevegelse ? "auto" : "smooth" });
+            });
           });
-        });
 
         if (redusertBevegelse || !window.gsap || !window.ScrollTrigger) {
           return;
@@ -3610,6 +4798,11 @@
                     },
                     onLeaveBack: function () {
                       radTl.reverse();
+                    },
+                    onRefresh: function (self) {
+                      if (self.isActive && radTl.progress() < 0.15) {
+                        radTl.play();
+                      }
                     }
                   });
                   if (radSt.isActive) {
@@ -3636,6 +4829,11 @@
                   },
                   onLeaveBack: function () {
                     kortTl.reverse();
+                  },
+                  onRefresh: function (self) {
+                    if (self.isActive && kortTl.progress() < 0.15) {
+                      kortTl.play();
+                    }
                   }
                 });
                 if (kortSt.isActive) {

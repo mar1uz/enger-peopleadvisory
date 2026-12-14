@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  SERVICE_SLUGS,
   calculateDeployBuildProgress,
   calculateScrollProgress,
   formatDeployDuration,
@@ -10,6 +11,7 @@ import {
   resolveInitialTheme,
   resolveLiveContentUrl,
   resolveLocalAssetExists,
+  resolveServiceIndexFromHash,
 } from './landingPage';
 // Import actual Cloudflare Pages Functions to verify security & validation logic directly
 import {
@@ -39,30 +41,46 @@ test('resolveInitialTheme respects saved localStorage first, prefers-color-schem
   assert.equal(resolveInitialTheme('invalid', false, false), 'dark');
 });
 
-test('content.json contains exact Norwegian texts and valid local hero asset', () => {
+test('content.json contains Norwegian texts, all four service subpages, and valid local hero asset', () => {
   const content = loadContentJson(rootDir);
   assert.equal(content.merkevare.navnDel1, 'Enger');
   assert.equal(content.merkevare.navnDel2, 'PEOPLEADVISORY');
   assert.equal(content.hero.overtekst, 'STRATEGISK HR- OG VIRKSOMHETSRÅDGIVNING');
-  assert.equal(content.hero.overskriftLinje1, 'Menneskelig innsikt.');
-  assert.equal(content.hero.overskriftLinje2, 'Strategisk kraft.');
+  assert.equal(content.hero.overskriftLinje1, 'Mennesker. Ledelse.');
+  assert.equal(content.hero.overskriftLinje2, 'Forretning.');
   assert.equal(content.hero.knappTekst, 'Ta kontakt for en samtale');
   assert.equal(
     content.sitat.tekst,
-    'Gode beslutninger starter med mennesker man forstår — og en strategi man tror på.'
+    'Gode virksomheter bygges gjennom tydelig ledelse, kompetente mennesker og bevisste beslutninger.'
   );
-  assert.equal(content.tjenester.overskrift, 'Kompetanse som skaper verdi');
+  assert.equal(content.tjenester.overskrift, 'Kompetanse som skaper langvarig verdi for selskapet');
   assert.equal(content.tjenester.kort.length, 4);
   assert.deepEqual(
     content.tjenester.kort.map((k) => k.tittel),
     [
-      'Strategisk HR-rådgivning',
+      'HR-rådgivning',
       'Organisasjonsutvikling',
-      'Lederstøtte',
-      'Arbeidsrett',
+      'Lederutvikling',
+      'Kompetanseutvikling og virksomhetsstyring',
     ]
   );
-  assert.equal(content.kontakt.epostAdresse, 'post@engerpeopleadvisory.no');
+  assert.deepEqual(
+    content.tjenester.kort.map((k) => k.slug),
+    [...SERVICE_SLUGS]
+  );
+  for (const kort of content.tjenester.kort) {
+    assert.ok(kort.side, `Missing side object for ${kort.tittel}`);
+    assert.ok(kort.side.ingress.length > 40);
+    assert.equal(kort.side.avsnitt.length, 3);
+    for (const avsnitt of kort.side.avsnitt) {
+      assert.ok(avsnitt.tittel.length > 3);
+      assert.ok(avsnitt.tekst.length > 40);
+    }
+    assert.equal(kort.side.punkterTittel, 'Dette kan vi hjelpe med');
+    assert.equal(kort.side.punkter.length, 5);
+    assert.equal(kort.side.kontaktKnappTekst, 'Ta kontakt for en samtale');
+  }
+  assert.equal(content.kontakt.epostAdresse, 'post@engeradvisory.no');
   assert.ok(content.kontakt.telefonNummer.startsWith('+47 '));
   assert.equal(resolveLocalAssetExists(rootDir, content.hero.bildeUrl), true);
 
@@ -70,7 +88,21 @@ test('content.json contains exact Norwegian texts and valid local hero asset', (
   assert.equal(validation.valid, true);
 });
 
-test('index.html has both themes, both admin login options, loads content.json, has no scroll hint, and exposes no secrets', () => {
+test('resolveServiceIndexFromHash maps service subpage hashes cleanly and rejects unknown routes', () => {
+  assert.equal(resolveServiceIndexFromHash('#tjeneste/hr-radgivning'), 0);
+  assert.equal(resolveServiceIndexFromHash('#tjeneste/organisasjonsutvikling'), 1);
+  assert.equal(resolveServiceIndexFromHash('#tjeneste/lederutvikling/'), 2);
+  assert.equal(
+    resolveServiceIndexFromHash('#tjeneste/kompetanseutvikling-og-virksomhetsstyring'),
+    3
+  );
+  assert.equal(resolveServiceIndexFromHash(''), -1);
+  assert.equal(resolveServiceIndexFromHash('#tjenester'), -1);
+  assert.equal(resolveServiceIndexFromHash('#kontakt'), -1);
+  assert.equal(resolveServiceIndexFromHash('#tjeneste/ukjent-side'), -1);
+});
+
+test('index.html has both themes, service subpages, admin login options, loads content.json, has no scroll hint, and exposes no secrets', () => {
   const html = fs.readFileSync(indexPath, 'utf8');
   assert.ok(html.includes('#0d1117'));
   assert.ok(html.includes('#f2efe9'));
@@ -101,6 +133,14 @@ test('index.html has both themes, both admin login options, loads content.json, 
   assert.ok(html.includes('Prøv igjen'));
   assert.ok(html.includes('https://enger-peopleadvisory.pages.dev/content.json'));
   assert.ok(html.includes('cache: "no-store"'));
+  assert.ok(html.includes('id="tjeneste-side-0"'));
+  assert.ok(html.includes('id="tjeneste-side-1"'));
+  assert.ok(html.includes('id="tjeneste-side-2"'));
+  assert.ok(html.includes('id="tjeneste-side-3"'));
+  assert.ok(html.includes('data-edit="tjenester.kort.0.side.ingress"'));
+  assert.ok(html.includes('data-edit="tjenester.kort.3.side.punkter.4"'));
+  assert.ok(html.includes('data-back-to-services'));
+  assert.ok(html.includes('data-go-contact'));
 });
 
 test('deploy progress curve, Norwegian duration formatter, and live URL resolver behave accurately', () => {
@@ -313,9 +353,34 @@ test('Cloudflare save function stamps a unique server _rev into committed conten
     assert.match(body._rev, /^\d{4}-\d{2}-\d{2}T.*Z-[0-9a-f]{8}$/);
     assert.notEqual(body._rev, 'client-forged-rev-should-be-ignored');
     assert.equal(capturedCommits.length, 1);
-    const committedJson = capturedCommits[0];
+    const committedJson = capturedCommits[0] as {
+      _rev?: string;
+      merkevare?: unknown;
+      hero?: unknown;
+      tjenester?: { kort?: Array<{ slug?: string; side?: { ingress?: string; punkter?: string[] } }> };
+    };
     assert.equal(committedJson._rev, body._rev);
     assert.ok(committedJson.merkevare && committedJson.hero && committedJson.tjenester);
+    assert.equal(committedJson.tjenester?.kort?.length, 4);
+    assert.equal(committedJson.tjenester?.kort?.[0]?.slug, 'hr-radgivning');
+    assert.equal(committedJson.tjenester?.kort?.[3]?.side?.punkter?.length, 5);
+
+    // Invalid subpage payload (empty punkter array) -> 400
+    const badSidePayload = JSON.parse(JSON.stringify(validContent));
+    badSidePayload.tjenester.kort[0].side.punkter = [];
+    const badSideResp = await savePost({
+      request: new Request('https://enger-peopleadvisory.pages.dev/api/save', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://enger-peopleadvisory.pages.dev',
+          Cookie: `enger_admin_session=${encodeURIComponent(ownerToken)}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(badSidePayload),
+      }),
+      env,
+    });
+    assert.equal(badSideResp.status, 400);
   } finally {
     globalThis.fetch = originalFetch;
   }

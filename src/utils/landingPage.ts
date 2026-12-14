@@ -3,8 +3,24 @@ import path from 'node:path';
 
 export type ThemeName = 'dark' | 'light';
 
+export interface ServiceSubpageSection {
+  tittel: string;
+  tekst: string;
+}
+
+export interface ServiceSubpage {
+  ingress: string;
+  avsnitt: ServiceSubpageSection[];
+  punkterTittel: string;
+  punkter: string[];
+  kontaktOverskrift: string;
+  kontaktTekst: string;
+  kontaktKnappTekst: string;
+}
+
 export interface ContentJson {
   _veiledning?: string;
+  _rev?: string;
   merkevare: {
     navnDel1: string;
     navnDel2: string;
@@ -28,8 +44,10 @@ export interface ContentJson {
     overskrift: string;
     kort: Array<{
       nummer: string;
+      slug?: string;
       tittel: string;
       beskrivelse: string;
+      side?: ServiceSubpage;
     }>;
   };
   kontakt: {
@@ -115,5 +133,24 @@ export function resolveLiveContentUrl(hostname: string, timestamp: number): stri
   const base = isLocalOrPreview ? '/content.json' : LIVE_CONTENT_URL;
   return `${base}?v=${timestamp}`;
 }
+
+export const SERVICE_SLUGS = [
+  'hr-radgivning',
+  'organisasjonsutvikling',
+  'lederutvikling',
+  'kompetanseutvikling-og-virksomhetsstyring',
+] as const;
+
+export function resolveServiceIndexFromHash(
+  hash: string,
+  slugs: readonly string[] = SERVICE_SLUGS
+): number {
+  if (!hash || typeof hash !== 'string') return -1;
+  const normalized = hash.replace(/^#/, '').trim().toLowerCase();
+  if (!normalized.startsWith('tjeneste/')) return -1;
+  const slug = normalized.slice('tjeneste/'.length).replace(/\/+$/, '');
+  return slugs.findIndex((s) => s.toLowerCase() === slug);
+}
+
 
 

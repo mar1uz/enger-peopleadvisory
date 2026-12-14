@@ -25,23 +25,139 @@
     "kort": [
       {
         "nummer": "01",
+        "slug": "hr-radgivning",
         "tittel": "HR-rådgivning",
-        "beskrivelse": "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid. HR-rådgiving, personalsaker, utvikling av systematisk sykefraværsoppfølging, HR-prosesser."
+        "beskrivelse": "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet støtter forretningens mål. Fra planlegging av kompetanse til gode prosesser som varer over tid. HR-rådgiving, personalsaker, utvikling av systematisk sykefraværsoppfølging, HR-prosesser.",
+        "side": {
+          "ingress": "Vi hjelper ledelsen med å koble mennesker og strategi, slik at HR-arbeidet blir en reell drivkraft for forretningens mål. Med både strategisk blikk og praktisk erfaring støtter vi dere i alt fra kompetanseplanlegging til krevende personalsaker og gode rutiner som fungerer i hverdagen.",
+          "avsnitt": [
+            {
+              "tittel": "Kompetanseplanlegging og HR-strategi",
+              "tekst": "Vi hjelper virksomheten med å oversette forretningsstrategien til konkrete prioriteringer for bemanning, kompetanse og organisering. Sammen ser vi på hvilke roller og ferdigheter dere trenger fremover, slik at investeringer i mennesker gir tydelig effekt over tid."
+            },
+            {
+              "tittel": "Personalsaker og systematisk sykefraværsoppfølging",
+              "tekst": "Når krevende personalsaker eller langvarig sykefravær oppstår, bistår vi med trygg, ryddig og praksisnær rådgivning. Vi jobber tett med lederne gjennom hele prosessen — fra forberedelse og samtaler til dokumentasjon og gode oppfølgingsplaner."
+            },
+            {
+              "tittel": "Gode HR-prosesser som varer",
+              "tekst": "Målet er at dere sitter igjen med oversiktlige rutiner, tydelige roller og verktøy som ledere faktisk bruker. Resultatet er forutsigbarhet for både ansatte og ledelse, lavere risiko og et HR-arbeid som skaper verdi lenge etter at oppdraget er avsluttet."
+            }
+          ],
+          "punkterTittel": "Dette kan vi hjelpe med",
+          "punkter": [
+            "HR-strategi og kompetanseplanlegging",
+            "Personalsaker og vanskelige samtaler",
+            "Systematisk sykefraværsoppfølging",
+            "HR-prosesser og rutiner",
+            "Støtte til ledelsen i HR-spørsmål"
+          ],
+          "kontaktOverskrift": "Trenger dere en trygg sparringspartner innen HR?",
+          "kontaktTekst": "Ta gjerne kontakt for en uforpliktende samtale om utfordringene og mulighetene i din virksomhet.",
+          "kontaktKnappTekst": "Ta kontakt for en samtale"
+        }
       },
       {
         "nummer": "02",
+        "slug": "organisasjonsutvikling",
         "tittel": "Organisasjonsutvikling",
-        "beskrivelse": "Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer og kultur som gjør det lettere å lykkes sammen."
+        "beskrivelse": "Vi kartlegger hvordan organisasjonen faktisk fungerer, og bygger strukturer og kultur som gjør det lettere å lykkes sammen.",
+        "side": {
+          "ingress": "En velfungerende organisasjon krever samsvar mellom struktur, kultur og strategi. Vi kartlegger hvordan virksomheten faktisk fungerer i praksis, og hjelper dere med å bygge tydelige rammer og samarbeidsformer som gjør det lettere å lykkes sammen.",
+          "avsnitt": [
+            {
+              "tittel": "Struktur, roller og tydelig ansvar",
+              "tekst": "Vi ser nærmere på dagens ansvarsfordeling, beslutningslinjer og arbeidsflyt for å avdekke flaskehalser og uklare grenseflater. Gjennom en strukturert gjennomgang legger vi grunnlaget for en organisering som støtter kjernevirksomheten."
+            },
+            {
+              "tittel": "Kultur og samarbeid i praksis",
+              "tekst": "Hos Enger PEOPLEADVISORY involverer vi ledere og nøkkelpersoner tidlig, slik at innsikten speiler hverdagen i selskapet. Vi jobber konkret med samhandling, tillit og kommunikasjon på tvers av avdelinger — tilpasset deres størrelse og modenhet."
+            },
+            {
+              "tittel": "Endring som fester seg",
+              "tekst": "Dere sitter igjen med en klarere struktur, omforente roller og en realistisk plan for gjennomføring. Når mennesker forstår hvorfor endringer skjer og hvordan de bidrar, skapes varige forbedringer i både effektivitet og arbeidsmiljø."
+            }
+          ],
+          "punkterTittel": "Dette kan vi hjelpe med",
+          "punkter": [
+            "Kartlegging av organisasjon og arbeidsflyt",
+            "Struktur, roller og ansvar",
+            "Kultur- og samarbeidsutvikling",
+            "Endringsledelse",
+            "Prosessforbedring"
+          ],
+          "kontaktOverskrift": "Står virksomheten foran vekst eller omstilling?",
+          "kontaktTekst": "Ta kontakt for en uforpliktende prat om hvordan vi kan styrke struktur, kultur og samarbeid hos dere.",
+          "kontaktKnappTekst": "Ta kontakt for en samtale"
+        }
       },
       {
         "nummer": "03",
+        "slug": "lederutvikling",
         "tittel": "Lederutvikling",
-        "beskrivelse": "En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og beslutninger som krever både erfaring og kunnskap, og en objektiv vurdering."
+        "beskrivelse": "En trygg sparringspartner for ledere — i vanskelige samtaler, endringer og beslutninger som krever både erfaring og kunnskap, og en objektiv vurdering.",
+        "side": {
+          "ingress": "God ledelse merkes særlig når rammene endrer seg og beslutningene er krevende. Vi fungerer som en trygg, erfaren sparringspartner for enkeltledere og ledergrupper — med fokus på tydelighet, handlekraft og bærekraftig ledelse.",
+          "avsnitt": [
+            {
+              "tittel": "Vanskelige samtaler og krevende situasjoner",
+              "tekst": "Alle ledere møter situasjoner der både relasjoner og resultater står på spill. Vi hjelper deg å forberede og gjennomføre krevende samtaler, håndtere konflikter ryddig og stå stødig i rollen når presset er stort."
+            },
+            {
+              "tittel": "Beslutninger og ledelse i endring",
+              "tekst": "Gjennom strukturert ledersparring og utviklingsløp jobber vi praksisnært med reelle problemstillinger fra din egen arbeidshverdag. Vi kobler refleksjon med konkrete grep som styrker både ledergruppen og den enkelte leder i endringsprosesser."
+            },
+            {
+              "tittel": "En objektiv vurdering utenfra",
+              "tekst": "Som en uavhengig rådgiver gir vi ærlige perspektiver uten intern agenda. Du sitter igjen med større trygghet i lederrollen, tydeligere prioriteringer og bedre beslutningsgrunnlag i saker som krever både klokskap og mot."
+            }
+          ],
+          "punkterTittel": "Dette kan vi hjelpe med",
+          "punkter": [
+            "Ledersparring og coaching",
+            "Vanskelige samtaler og konflikthåndtering",
+            "Beslutningsstøtte",
+            "Ledergrupper og teamutvikling",
+            "Ny i lederrollen"
+          ],
+          "kontaktOverskrift": "Ønsker du en erfaren sparringspartner i lederrollen?",
+          "kontaktTekst": "Ta kontakt for en uforpliktende samtale om individuell sparring eller utvikling av ledergruppen.",
+          "kontaktKnappTekst": "Ta kontakt for en samtale"
+        }
       },
       {
         "nummer": "04",
+        "slug": "kompetanseutvikling-og-virksomhetsstyring",
         "tittel": "Kompetanseutvikling og virksomhetsstyring",
-        "beskrivelse": "Workshops, bedriftsintern opplæring og utvikling av policyer, retningslinjer og styringsprosesser, med særlig vekt på ansvarlig bruk av kunstig intelligens, sykefraværsoppfølging og arbeidsgiveransvar."
+        "beskrivelse": "Workshops, bedriftsintern opplæring og utvikling av policyer, retningslinjer og styringsprosesser, med særlig vekt på ansvarlig bruk av kunstig intelligens, sykefraværsoppfølging og arbeidsgiveransvar.",
+        "side": {
+          "ingress": "Kompetanse og gode styringsrammer henger tett sammen når virksomheten skal utvikle seg trygt. Vi leverer skreddersydde workshops og bedriftsintern opplæring, samtidig som vi bygger tydelige policyer, retningslinjer og prosesser tilpasset arbeidslivet i dag.",
+          "avsnitt": [
+            {
+              "tittel": "Policyer, retningslinjer og styringsprosesser",
+              "tekst": "Vi hjelper virksomheten med å etablere og oppdatere styrende dokumenter som faktisk blir forstått og etterlevd. Gjennom praktiske workshops og målrettet opplæring sørger vi for at ledere og ansatte har felles forståelse av rammer og forventninger."
+            },
+            {
+              "tittel": "Ansvarlig bruk av kunstig intelligens",
+              "tekst": "Ny teknologi skaper store muligheter, men krever tydelige kjøreregler for personvern, etikk og kvalitet. Vi bistår med å utforme praktiske retningslinjer og kompetanseløft som gjør organisasjonen i stand til å ta i bruk kunstig intelligens på en trygg og ansvarlig måte."
+            },
+            {
+              "tittel": "Trygt arbeidsgiveransvar i hverdagen",
+              "tekst": "Virksomheten sitter igjen med oppdaterte retningslinjer, styrket kompetanse hos ledere og ansatte, og ryddige prosesser for blant annet sykefraværsoppfølging og intern styring. Det gir trygghet i arbeidsgiverrollen og et solid fundament for videre vekst."
+            }
+          ],
+          "punkterTittel": "Dette kan vi hjelpe med",
+          "punkter": [
+            "Workshops og bedriftsintern opplæring",
+            "Policyer og retningslinjer",
+            "Ansvarlig bruk av KI i virksomheten",
+            "Sykefraværsoppfølging",
+            "Styringsprosesser og arbeidsgiveransvar"
+          ],
+          "kontaktOverskrift": "Vil dere styrke kompetansen og styringsrammene?",
+          "kontaktTekst": "Ta gjerne kontakt for en uforpliktende samtale om workshops, policyer eller ansvarlig bruk av KI i virksomheten.",
+          "kontaktKnappTekst": "Ta kontakt for en samtale"
+        }
       }
     ]
   },
