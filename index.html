@@ -1261,6 +1261,7 @@
         color: var(--text-muted);
       }
 
+      .contact-placeholder-note[hidden],
       .contact-placeholder-note:empty {
         display: none;
       }
@@ -2376,9 +2377,11 @@
                   >
                     post@engeradvisory.no
                   </a>
-                  <p class="contact-placeholder-note" data-edit="kontakt.epostPlassholderMerknad">
-                    Plassholder – erstattes med faktisk e-postadresse
-                  </p>
+                  <p
+                    class="contact-placeholder-note"
+                    data-edit="kontakt.epostPlassholderMerknad"
+                    hidden
+                  ></p>
                 </div>
 
                 <div class="contact-item">
@@ -2391,9 +2394,11 @@
                   >
                     +47 000 000 00
                   </a>
-                  <p class="contact-placeholder-note" data-edit="kontakt.telefonPlassholderMerknad">
-                    Plassholder – erstattes med faktisk telefonnummer
-                  </p>
+                  <p
+                    class="contact-placeholder-note"
+                    data-edit="kontakt.telefonPlassholderMerknad"
+                    hidden
+                  ></p>
                 </div>
               </div>
             </div>
@@ -3313,10 +3318,10 @@
               "Ønsker du en uforpliktende samtale? Ta gjerne kontakt på e-post eller telefon.",
             epostEtikett: "E-post",
             epostAdresse: "post@engeradvisory.no",
-            epostPlassholderMerknad: "Plassholder – erstattes med faktisk e-postadresse",
+            epostPlassholderMerknad: "",
             telefonEtikett: "Telefon",
             telefonNummer: "+47 000 000 00",
-            telefonPlassholderMerknad: "Plassholder – erstattes med faktisk telefonnummer"
+            telefonPlassholderMerknad: ""
           },
           bunntekst: {
             slagord: "Strategisk HR- og virksomhetsrådgivning"
@@ -3424,6 +3429,14 @@
           if (telefonLenke && data.kontakt && typeof data.kontakt.telefonNummer === "string") {
             telefonLenke.href = "tel:" + data.kontakt.telefonNummer.replace(/\s+/g, "");
           }
+
+          document.querySelectorAll(".contact-placeholder-note[data-edit]").forEach(function (el) {
+            var sti = el.getAttribute("data-edit");
+            var verdi = hentSti(data, sti);
+            var renVerdi = typeof verdi === "string" ? verdi.trim() : "";
+            el.textContent = renVerdi;
+            el.hidden = renVerdi.length === 0;
+          });
 
           if (aktivTjenesteIndeks >= 0) {
             oppdaterSideTittel(aktivTjenesteIndeks);
